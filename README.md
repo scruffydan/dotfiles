@@ -936,7 +936,7 @@ Yanks (`y`) go to the system clipboard, while deletes (`d`, `x`, `c`) stay in in
 
 The prompt accepts input while Git status loads. Each new prompt starts with
 the Git section blank and fills it in when the current check finishes.
-The [zsh-async v1.8.6 runtime](https://github.com/mafredri/zsh-async/tree/v1.8.6)
+The full [zsh-async v1.8.6 source snapshot](https://github.com/mafredri/zsh-async/tree/v1.8.6)
 is bundled alongside syntax highlighting.
 
 ## Zsh Keybindings
