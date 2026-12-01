@@ -62,10 +62,15 @@ _git_prompt_collect() {
   print -r -- "$vcs_info_msg_0_"
 }
 
+_git_prompt_redraw() {
+  [[ $CONTEXT == start ]] && zle .reset-prompt
+}
+zle -N _git_prompt_redraw
+
 _git_prompt_ready() {
   [[ $1 == _git_prompt_collect && $2 == 0 && -n $3 ]] || return 0
   vcs_info_msg_0_=$3
-  zle zle-keymap-select
+  zle _git_prompt_redraw
 }
 
 precmd() {
