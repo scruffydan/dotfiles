@@ -24,13 +24,25 @@ function vi_mode_prompt_info() {
 autoload -Uz vcs_info
 zstyle ':vcs_info:*' get-revision true
 zstyle ':vcs_info:*' check-for-changes true
+zstyle ':vcs_info:git:*' check-for-changes false
 zstyle ':vcs_info:*' stagedstr '%F{yellow}+%f'
 zstyle ':vcs_info:*' unstagedstr '%F{red}*%f'
 zstyle ':vcs_info:git:*' formats "%F{yellow}| %F{blue}%b:%F{green}%.7i%f%c%u%m"
 zstyle ':vcs_info:git:*' actionformats "%F{yellow}| %F{blue}%b:%F{green}%.7i%f%c%u%m %F{red}(%a)%f"
 
-# Enable git hooks for ahead/behind info
-zstyle ':vcs_info:git*+set-message:*' hooks git-aheadbehind
+zstyle ':vcs_info:git*+set-message:*' hooks git-changes git-aheadbehind
+
+# Read the two porcelain status columns without taking Git's optional index lock.
++vi-git-changes() {
+  local changes entry
+  changes=$(git --no-optional-locks status --porcelain=v1 -uno --ignore-submodules=dirty 2>/dev/null) || return
+  for entry in "${(@f)changes}"; do
+    [[ -n $entry ]] || continue
+    [[ ${entry[1]} != " " ]] && hook_com[staged]='%F{yellow}+%f'
+    [[ ${entry[2]} != " " ]] && hook_com[unstaged]='%F{red}*%f'
+  done
+  return 0
+}
 
 # Hook to show ahead/behind remote tracking branch
 +vi-git-aheadbehind() {
@@ -53,7 +65,7 @@ _git_prompt_collect() {
 _git_prompt_ready() {
   [[ $1 == _git_prompt_collect && $2 == 0 && -n $3 ]] || return 0
   vcs_info_msg_0_=$3
-  zle reset-prompt
+  zle zle-keymap-select
 }
 
 precmd() {
