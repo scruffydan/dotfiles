@@ -22,7 +22,8 @@ Prefer simple, maintainable changes.
 
 ## Shared themes and dependencies
 
-- Do not edit the `zsh/zsh-syntax-highlighting/` submodule directly.
+- Keep the bundled upstream files in `zsh/zsh-syntax-highlighting/` and
+  `zsh/zsh-async/` unmodified when updating the shell configuration.
 - Edit SubMonokai upstream at https://github.com/scruffydan/submonokai,
   not in the `submonokai/` subtree. Sync runs hourly, or manually with
   `sh scripts/sync-submonokai.sh`. Preserve subtree metadata: do not squash or
