@@ -24,23 +24,31 @@ function vi_mode_prompt_info() {
 autoload -Uz vcs_info
 zstyle ':vcs_info:*' get-revision true
 zstyle ':vcs_info:*' check-for-changes true
+zstyle ':vcs_info:git:*' check-for-changes false
 zstyle ':vcs_info:*' stagedstr '%F{yellow}+%f'
 zstyle ':vcs_info:*' unstagedstr '%F{red}*%f'
 zstyle ':vcs_info:git:*' formats "%F{yellow}| %F{blue}%b:%F{green}%.7i%f%c%u%m"
 zstyle ':vcs_info:git:*' actionformats "%F{yellow}| %F{blue}%b:%F{green}%.7i%f%c%u%m %F{red}(%a)%f"
 
-# Enable git hooks for ahead/behind info
-zstyle ':vcs_info:git*+set-message:*' hooks git-aheadbehind
+zstyle ':vcs_info:git*+set-message:*' hooks git-changes git-aheadbehind
+
+# Read the two porcelain status columns without taking Git's optional index lock.
++vi-git-changes() {
+  local changes entry
+  changes=$(git --no-optional-locks status --porcelain=v1 -uno --ignore-submodules=dirty 2>/dev/null) || return
+  for entry in "${(@f)changes}"; do
+    [[ -n $entry ]] || continue
+    [[ ${entry[1]} != " " ]] && hook_com[staged]='%F{yellow}+%f'
+    [[ ${entry[2]} != " " ]] && hook_com[unstaged]='%F{red}*%f'
+  done
+  return 0
+}
 
 # Hook to show ahead/behind remote tracking branch
-# Uses git rev-list (counts commits only) instead of git status (scans all files)
-# This is 10-50x faster in large repositories
-function +vi-git-aheadbehind() {
-  local ahead behind
-
-  # Count commits ahead/behind upstream - no file scanning, very fast
-  ahead=$(git rev-list --count @{u}..HEAD 2>/dev/null) || return
-  behind=$(git rev-list --count HEAD..@{u} 2>/dev/null)
++vi-git-aheadbehind() {
+  local counts ahead behind
+  counts=$(git rev-list --left-right --count 'HEAD...@{upstream}' 2>/dev/null) || return
+  read -r ahead behind <<< "$counts"
 
   local -a gitstatus
   (( ahead > 0 )) && gitstatus+=("%F{cyan}↑${ahead}%f")
@@ -49,7 +57,32 @@ function +vi-git-aheadbehind() {
   (( ${#gitstatus[@]} )) && hook_com[misc]+="${(j::)gitstatus}"
 }
 
-precmd () { vcs_info }
+_git_prompt_collect() {
+  vcs_info
+  print -r -- "$vcs_info_msg_0_"
+}
+
+_git_prompt_redraw() {
+  [[ $CONTEXT == start ]] && zle .reset-prompt
+}
+zle -N _git_prompt_redraw
+
+_git_prompt_ready() {
+  [[ $1 == _git_prompt_collect && $2 == 0 && -n $3 ]] || return 0
+  vcs_info_msg_0_=$3
+  zle _git_prompt_redraw
+}
+
+precmd() {
+  vcs_info_msg_0_=""
+  [[ -o zle ]] || return 0
+  (( $+functions[async_start_worker] )) || source ~/dotfiles/zsh/zsh-async/async.zsh
+  # Discard the previous result and callback. The new worker inherits this directory.
+  async_stop_worker git_prompt 2>/dev/null
+  async_start_worker git_prompt -n || return 0
+  async_register_callback git_prompt _git_prompt_ready
+  async_job git_prompt _git_prompt_collect || return 0
+}
 
 
 # Update the command prompt
