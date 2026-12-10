@@ -1,11 +1,14 @@
--- Automatic bullet point continuation for markdown and text files
+-- Automatic bullet point continuation for Markdown
+local filetypes = { "markdown" }
+
 return {
   "bullets-vim/bullets.vim",
-  ft = { "markdown", "text" },
+  ft = filetypes,
   init = function()
-    -- Disable default <CR> mapping - we'll handle it ourselves
+    vim.g.bullets_enabled_file_types = filetypes
     vim.g.bullets_set_mappings = 0
     vim.g.bullets_custom_mappings = {
+      { "imap", "<CR>", "<Plug>(dotfiles-bullets-enter)" },
       { "nmap", "o", "<Plug>(bullets-newline)" },
       { "vmap", "gN", "<Plug>(bullets-renumber)" },
       { "nmap", "gN", "<Plug>(bullets-renumber)" },
@@ -19,16 +22,17 @@ return {
     }
   end,
   config = function()
-    -- Custom <CR> that respects blink.cmp completion selection
-    vim.keymap.set("i", "<CR>", function()
+    vim.keymap.set("i", "<Plug>(dotfiles-bullets-enter)", function()
       local blink_ok, blink = pcall(require, "blink.cmp")
-      if blink_ok and blink.get_selected_item() then
-        blink.accept()
-      else
-        -- Use bullets.vim's newline behavior
-        local key = vim.api.nvim_replace_termcodes("<Plug>(bullets-newline)", true, false, true)
-        vim.api.nvim_feedkeys(key, "m", false)
+      if blink_ok and blink.accept() then
+        return ""
       end
-    end, { desc = "Smart CR: blink accept or bullets newline" })
+
+      -- The buffer-local mapping can outlive a manual filetype change.
+      if vim.list_contains(filetypes, vim.bo.filetype) then
+        return "<Plug>(bullets-newline)"
+      end
+      return "<CR>"
+    end, { expr = true, desc = "Accept completion or continue bullet" })
   end,
 }
