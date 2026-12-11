@@ -8,8 +8,6 @@ bind("r", "client.config.reload")
 
 -- Tabs correspond to tmux windows.
 bind("c", "client.tab.new")
-bind("n", "client.tab.next")
-bind("shift+n", "client.tab.previous")
 bind(",", "client.tab.rename")
 -- Tabs count from 1, matching tmux's base-index 1.
 for index = 1, 9 do
@@ -26,9 +24,25 @@ bind("k", "pane.focus.up")
 bind("l", "pane.focus.right")
 bind("z", "pane.zoom")
 
--- Resize once on entry, then keep resizing without repeating the prefix.
--- Escape exits the mode and restores normal terminal input.
-rex.mode("resize", { exclusive = true })
+-- Rex has no tmux bind -r, so repeatable keys run once on entry and then
+-- enter the nav mode, where the same keys keep working without the prefix.
+-- Escape exits the mode and restores normal terminal input. Focus stays out
+-- of the mode so plain h/j/k/l always reach the terminal after one move.
+rex.mode("nav", { exclusive = true })
+local function repeatable(key, action, args)
+  local name = "dotfiles_nav_" .. key:gsub("%+", "_")
+  rex.action({
+    name = name,
+    title = "Repeatable " .. action .. (args and args.direction and " " .. args.direction or ""),
+    run = function()
+      rex.client.queue(action, args)
+      rex.client.queue("client.mode.enter", { name = "nav" })
+    end,
+  })
+  bind(key, name)
+  rex.bind("nav/" .. key, action, args)
+end
+
 for _, binding in ipairs({
   { "h", "left" },
   { "j", "down" },
@@ -36,24 +50,48 @@ for _, binding in ipairs({
   { "l", "right" },
 }) do
   local key, direction = binding[1], binding[2]
-  bind("ctrl+" .. key, "pane.move." .. direction)
-  local action = "dotfiles_resize_" .. direction
-  rex.action({
-    name = action,
-    title = "Start pane resize " .. direction,
-    run = function()
-      rex.client.queue("pane.resize", { direction = direction })
-      rex.client.queue("client.mode.enter", { name = "resize" })
-    end,
-  })
-  bind("shift+" .. key, action)
-  rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction })
+  repeatable("ctrl+" .. key, "pane.move." .. direction)
+  repeatable("shift+" .. key, "pane.resize", { direction = direction })
 end
+repeatable("n", "client.tab.next")
+repeatable("shift+n", "client.tab.previous")
 
 bind(".", "session.rename")
 bind("ctrl+s", "session.switch")
-bind("ctrl+q", "client.palette.toggle")
 bind("escape", "pane.copy_mode.enter")
+-- Jump between shell prompts in scrollback. This needs the shell to mark its
+-- prompts with OSC 133.
+bind("[", "client.prompt.previous")
+bind("]", "client.prompt.next")
+
+-- Replaces tmux's C-q display-menu with a short list of window-management
+-- actions. Rex's palette can't be filtered, so this is a separate picker; the
+-- full palette stays on Cmd-Shift-P. Titles match Rex's own action titles.
+local menu_items = {
+  { id = "session.new", title = "New Session" },
+  { id = "session.rename", title = "Rename Session" },
+  { id = "session.close", title = "Close Session" },
+  { id = "session.undo_close", title = "Undo Close" },
+  { id = "client.tab.rename", title = "Rename Tab" },
+  { id = "client.tab.close", title = "Close Tab" },
+  { id = "client.tab.move.forward", title = "Move Tab Forward" },
+  { id = "client.tab.move.backward", title = "Move Tab Backward" },
+  { id = "client.tab.move_to_next_session", title = "Move Tab to Next Session" },
+  { id = "client.tab.move_to_previous_session", title = "Move Tab to Previous Session" },
+  { id = "pane.move_to_new_tab", title = "Move Pane to New Tab" },
+  { id = "pane.move_to_tab", title = "Move Pane to Tab…" },
+  { id = "pane.close", title = "Close Pane" },
+  { id = "pane.balance", title = "Balance Splits" },
+}
+rex.action({
+  name = "dotfiles_menu",
+  title = "Dotfiles menu",
+  run = function()
+    local choice = rex.ui.pick({ title = "Menu", items = menu_items })
+    if choice then rex.client.queue(choice) end
+  end,
+})
+bind("ctrl+q", "dotfiles_menu")
 
 -- Backtick opens a floating pane, then hides and shows it. Tilde floats the
 -- focused pane.
