@@ -92,12 +92,38 @@ local menu_items = {
   { id = "pane.close", title = "Close Pane" },
   { id = "pane.balance", title = "Balance Splits" },
 }
+-- Queued renames start after the picker closes, which dismisses their inline
+-- editors, so the menu asks for the new name in the palette instead.
+local renames = {
+  ["session.rename"] = function(view)
+    return "Rename Session", view.label, "session.set_label", {}
+  end,
+  ["client.tab.rename"] = function(view)
+    for _, window in ipairs(view.windows) do
+      if window.window_id == view.active_window_id then
+        return "Rename Tab", window.label, "session.set_window_label", { window_id = window.window_id }
+      end
+    end
+  end,
+}
 rex.action({
   name = "dotfiles_menu",
   title = "Dotfiles menu",
-  run = function()
+  run = function(ctx)
     local choice = rex.ui.pick({ title = "Menu", items = menu_items })
-    if choice then rex.client.queue(choice) end
+    if not renames[choice] then
+      if choice then rex.client.queue(choice) end
+      return
+    end
+    local view = rex.call("session.view", { session_id = ctx.session_id })
+    local title, current, method, args = renames[choice](view)
+    if not method then return end
+    local name = rex.ui.input({ title = title, value = current })
+    if name and name ~= "" then
+      args.session_id = ctx.session_id
+      args.label = name
+      rex.call(method, args)
+    end
   end,
 })
 bind("ctrl+q", "dotfiles_menu")
