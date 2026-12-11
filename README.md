@@ -112,16 +112,25 @@ and panes:
 | Keys after `Ctrl-a` | Action |
 |---|---|
 | `r` | Reload Rex config |
-| `c`, `n`, `N`, `,` | New, next, previous, or rename tab |
+| `c`, `,` | New or rename tab |
+| `n`, `N` | Next or previous tab (repeats) |
 | Backslash or pipe, `-` | Split right or down |
-| `h/j/k/l`, `z` | Focus or zoom a pane |
-| `Ctrl-h/j/k/l` | Move the focused pane left/down/up/right |
-| `H/J/K/L` | Resize left/down/up/right. Repeat without the prefix, then press `Esc` to exit resize mode. |
-| `.`, `Ctrl-s`, `Ctrl-q` | Rename session, switch session, or open the command palette |
+| `h/j/k/l`, `z` | Focus or zoom a pane (one move per prefix) |
+| `Ctrl-h/j/k/l` | Move the focused pane left/down/up/right (repeats) |
+| `H/J/K/L` | Resize left/down/up/right (repeats) |
+| `.`, `Ctrl-s` | Rename or switch session |
+| `Ctrl-q` | Open a menu of session, tab, and pane actions. The full command palette stays on `Cmd-Shift-P`. |
 | `Esc` | Enter copy mode |
+| `p` | Paste the clipboard into the pane |
+| `[`, `]` | Jump to the previous or next shell prompt. This needs prompts marked with OSC 133. |
+| `a`, `A` | Filter the sidebar to tabs with program activity, or open the activity popup |
 | Backtick | Open a new floating pane |
 | Tilde | Float or dock the focused pane |
 | `Ctrl-a` | Send a literal `Ctrl-a` to the active terminal |
+
+Keys marked "repeats" work like tmux `bind -r`: after the first press, Rex
+enters a nav mode where `n`, `N`, `Ctrl-h/j/k/l` and `H/J/K/L` keep working
+without the prefix. Press `Esc` to leave the mode.
 
 Move between Neovim splits with `Ctrl-w h/j/k/l` and return to the previous
 split with `Ctrl-w p`. Sidekick opens its CLI in a Neovim terminal.
