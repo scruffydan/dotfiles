@@ -266,6 +266,23 @@ function _load_syntax_highlighting() {
 
 add-zsh-hook precmd _load_syntax_highlighting
 
+##################
+## Prompt marks ##
+##################
+
+# Mark prompts and command output with OSC 133 so terminals such as Rex can
+# jump between prompts. Ghostty's own shell integration already marks them.
+if [[ $TERM_PROGRAM != ghostty && $TERM != (dumb|linux|cons*) ]]; then
+  _prompt_mark_start() {
+    print -n '\e]133;A\a'
+  }
+  _prompt_mark_output() {
+    print -n '\e]133;C\a'
+  }
+  add-zsh-hook precmd _prompt_mark_start
+  add-zsh-hook preexec _prompt_mark_output
+fi
+
 
 #####################
 ## Man page colors ##
