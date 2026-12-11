@@ -44,6 +44,11 @@ function run() {
     // Experimental; drop this once Quick Terminal leaves Experimental Features.
     // Record its Cmd-` global shortcut in Rex Settings: it has no preference key.
     "experiments.isQuickTerminalEnabled": true,
+    // Drops from the top like Ghostty's did; Rex opens it on the mouse's display.
+    quickTerminalPin: "top",
+    quickTerminalPinWidthPercent: 80,
+    quickTerminalPinHeightPercent: 50,
+    quickTerminalToolbarBehavior: "onHover",
   };
 
   const data = prefs.dataForKey("Workspace.customThemes");
