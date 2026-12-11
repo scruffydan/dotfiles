@@ -44,7 +44,7 @@ function run() {
     // Experimental; drop this once Quick Terminal leaves Experimental Features.
     // init.lua binds its global Cmd-` shortcut.
     "experiments.isQuickTerminalEnabled": true,
-    // Drops from the top like Ghostty's did; Rex opens it on the mouse's display.
+    quickTerminalDisplay: "containingPointer",
     quickTerminalPin: "top",
     quickTerminalPinWidthPercent: 80,
     quickTerminalPinHeightPercent: 50,
