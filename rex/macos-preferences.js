@@ -14,10 +14,13 @@ function run() {
     showsPaneHeaders: false,
     paneHeaderVisibility: "onHover",
     showsActivePaneBorder: true,
-    activePaneBorderColor: "yellow", // SubMonokai renders ANSI yellow as orange.
-    activePaneBorderOpacity: 0.1,
+    // Match tmux's active pane border: SubMonokai puts its yellow in ANSI green.
+    activePaneBorderColor: "green",
+    activePaneBorderOpacity: 1,
     activePaneBorderTransition: "move",
     inactivePaneFadeMode: "styling", // Surface in Rex Settings.
+    // Approximates tmux's dimmed inactive background (#1D1E19 against #272822).
+    inactivePaneSurfaceOpacity: 0.75,
     usesStandardInactiveWindowPaneStyles: false,
     sidebarTextPointSize: 15,
     preservesWindowWidthOnSidebarToggle: true,

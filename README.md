@@ -92,13 +92,15 @@ It is safe to rerun. Any existing settings in that file run after the
 shared bindings. If `init.lua` is already a symlink, replace it with a
 regular config file before running the installer.
 
-On macOS the installer also applies the [Rex app preferences](rex/macos-preferences.js).
-It installs missing faces of the bundled SauceCodePro Nerd Font Mono in
-`~/Library/Fonts` and sets the terminal font to that family at 16 pt.
+On macOS the installer, and every Rex config load, applies the
+[Rex app preferences](rex/macos-preferences.js). The installer also installs
+missing faces of the bundled SauceCodePro Nerd Font Mono in
+`~/Library/Fonts`, and the preferences set the terminal font to that family at 16 pt.
 Quit and reopen Rex to pick up the settings. They include the Classic tinted interface,
-an always-visible top toolbar, and compact panes with headers on hover. The active
-pane has a moving 10% edge highlight. Inactive panes fade their surfaces only, and
-window focus has no effect on pane fading. Terminal settings include smooth
+an always-visible top toolbar, and compact panes with headers on hover. Like tmux,
+the active pane has a solid SubMonokai yellow edge highlight, which moves between
+panes, and inactive panes dim their surfaces to 75% while their text stays bright.
+Window focus has no effect on pane fading. Terminal settings include smooth
 scrolling and resizing, copy on selection, and the Warp cursor shader. Auto appearance uses Merino Light and
 SubMonokai with both extended palettes enabled. On a new Mac, use **Import
 Theme File** to add and select the bundled SubMonokai theme as described above.
