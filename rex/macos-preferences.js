@@ -41,6 +41,8 @@ function run() {
     terminalSelectionRoundedCorners: true,
     cursorShadersEnabled: true,
     cursorShader: "warp",
+    // Experimental. Its global shortcut is set in Rex Settings, not here.
+    "experiments.isQuickTerminalEnabled": true,
   };
 
   const data = prefs.dataForKey("Workspace.customThemes");

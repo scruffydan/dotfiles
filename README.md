@@ -101,7 +101,9 @@ an always-visible top toolbar, and compact panes with headers on hover. Like tmu
 the active pane has a solid SubMonokai yellow edge highlight, which moves between
 panes, and inactive panes dim their surfaces to 75% while their text stays bright.
 Window focus has no effect on pane fading. Terminal settings include smooth
-scrolling and resizing, copy on selection, and the Warp cursor shader. Auto appearance uses Merino Light and
+scrolling and resizing, copy on selection, and the Warp cursor shader. The
+experimental Quick Terminal is enabled; give it a global shortcut in Rex Settings
+other than ``Cmd-` ``, which Ghostty's quick terminal uses. Auto appearance uses Merino Light and
 SubMonokai with both extended palettes enabled. On a new Mac, use **Import
 Theme File** to add and select the bundled SubMonokai theme as described above.
 Later installer runs select the existing import by name.
