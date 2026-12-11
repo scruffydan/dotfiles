@@ -116,11 +116,13 @@ and panes:
 | `n`, `N` | Next or previous tab (repeats) |
 | Backslash or pipe, `-` | Split right or down |
 | `h/j/k/l`, `z` | Focus or zoom a pane (one move per prefix) |
+| `;` | Return to the last-used pane, even in another tab or session |
 | `Ctrl-h/j/k/l` | Move the focused pane left/down/up/right (repeats) |
 | `H/J/K/L` | Resize left/down/up/right (repeats) |
 | `.`, `Ctrl-s` | Rename or switch session |
 | `Ctrl-q` | Open a menu of session, tab, and pane actions. The full command palette stays on `Cmd-Shift-P`. |
 | `Esc` | Enter copy mode |
+| `p` | Paste the clipboard into the pane |
 | `[`, `]` | Jump to the previous or next shell prompt. This needs prompts marked with OSC 133. |
 | `a`, `A` | Filter the sidebar to tabs with program activity, or open the activity popup |
 | Backtick | Open a new floating pane |

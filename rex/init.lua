@@ -23,6 +23,9 @@ bind("j", "pane.focus.down")
 bind("k", "pane.focus.up")
 bind("l", "pane.focus.right")
 bind("z", "pane.zoom")
+-- Like tmux last-pane. Unlike pane.focus_previous, which follows layout
+-- order, this returns to the last-used pane, even in another tab or session.
+bind(";", "client.navigate.back")
 
 -- Rex has no tmux bind -r, so repeatable keys run once on entry and then
 -- enter the nav mode, where the same keys keep working without the prefix.
@@ -59,6 +62,7 @@ repeatable("shift+n", "client.tab.previous")
 bind(".", "session.rename")
 bind("ctrl+s", "session.switch")
 bind("escape", "pane.copy_mode.enter")
+bind("p", "pane.paste")
 -- Jump between shell prompts in scrollback. This needs the shell to mark its
 -- prompts with OSC 133.
 bind("[", "client.prompt.previous")
