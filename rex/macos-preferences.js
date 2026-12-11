@@ -16,7 +16,8 @@ function run() {
     showsActivePaneBorder: true,
     // Match tmux's active pane border: SubMonokai puts its yellow in ANSI green.
     activePaneBorderColor: "green",
-    activePaneBorderOpacity: 1,
+    // Rex has no border width setting; lower opacity makes the edge lighter.
+    activePaneBorderOpacity: 0.4,
     activePaneBorderTransition: "move",
     inactivePaneFadeMode: "styling", // Surface in Rex Settings.
     // Approximates tmux's dimmed inactive background (#1D1E19 against #272822).
