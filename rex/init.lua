@@ -64,6 +64,11 @@ bind("escape", "pane.copy_mode.enter")
 bind("[", "client.prompt.previous")
 bind("]", "client.prompt.next")
 
+-- Replaces tmux's monitor-activity and visual-activity. Rex tracks the
+-- statuses programs report, such as working, blocked, failed and done.
+bind("a", "client.sidebar.activity.toggle")
+bind("shift+a", "pane.view_activity")
+
 -- Replaces tmux's C-q display-menu with a short list of window-management
 -- actions. Rex's palette can't be filtered, so this is a separate picker; the
 -- full palette stays on Cmd-Shift-P. Titles match Rex's own action titles.

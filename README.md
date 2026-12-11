@@ -122,6 +122,7 @@ and panes:
 | `Ctrl-q` | Open a menu of session, tab, and pane actions. The full command palette stays on `Cmd-Shift-P`. |
 | `Esc` | Enter copy mode |
 | `[`, `]` | Jump to the previous or next shell prompt. This needs prompts marked with OSC 133. |
+| `a`, `A` | Filter the sidebar to tabs with program activity, or open the activity popup |
 | Backtick | Open a new floating pane |
 | Tilde | Float or dock the focused pane |
 | `Ctrl-a` | Send a literal `Ctrl-a` to the active terminal |
