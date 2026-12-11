@@ -41,7 +41,8 @@ function run() {
     terminalSelectionRoundedCorners: true,
     cursorShadersEnabled: true,
     cursorShader: "warp",
-    // Experimental. Its global shortcut is set in Rex Settings, not here.
+    // Experimental; drop this once Quick Terminal leaves Experimental Features.
+    // Record its Cmd-` global shortcut in Rex Settings: it has no preference key.
     "experiments.isQuickTerminalEnabled": true,
   };
 

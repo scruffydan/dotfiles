@@ -102,8 +102,10 @@ the active pane has a solid SubMonokai yellow edge highlight, which moves betwee
 panes, and inactive panes dim their surfaces to 75% while their text stays bright.
 Window focus has no effect on pane fading. Terminal settings include smooth
 scrolling and resizing, copy on selection, and the Warp cursor shader. The
-experimental Quick Terminal is enabled; give it a global shortcut in Rex Settings
-other than ``Cmd-` ``, which Ghostty's quick terminal uses. Auto appearance uses Merino Light and
+experimental Quick Terminal is enabled and replaces Ghostty's. In Rex Settings,
+record its global shortcut, ``Cmd-` ``, and pin it to the top at 50% height on
+the display with the mouse, as Ghostty's was; the installer does not set these.
+Auto appearance uses Merino Light and
 SubMonokai with both extended palettes enabled. On a new Mac, use **Import
 Theme File** to add and select the bundled SubMonokai theme as described above.
 Later installer runs select the existing import by name.
@@ -951,12 +953,6 @@ is bundled alongside syntax highlighting.
 | `Ctrl+e` | Edit current command in `$EDITOR` |
 | `Up/Down` | Smart history search (type partial command first) |
 | `Delete` | Forward delete character |
-
-## Ghostty Keybindings
-
-| Keymap | Action |
-|--------|--------|
-| `` Cmd+` `` | Toggle quick terminal (dropdown from top) |
 
 ## Usage
 
