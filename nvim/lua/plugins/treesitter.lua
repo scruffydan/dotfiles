@@ -63,8 +63,6 @@ return {
           ["ip"] = "@parameter.inner",
           ["aa"] = "@attribute.outer",
           ["ia"] = "@attribute.inner",
-          ["al"] = "@loop.outer",
-          ["il"] = "@loop.inner",
           ["ai"] = "@conditional.outer",
           ["ii"] = "@conditional.inner",
           ["a/"] = "@comment.outer",
