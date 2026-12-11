@@ -63,8 +63,6 @@ return {
           ["ip"] = "@parameter.inner",
           ["aa"] = "@attribute.outer",
           ["ia"] = "@attribute.inner",
-          ["al"] = "@loop.outer",
-          ["il"] = "@loop.inner",
           ["ai"] = "@conditional.outer",
           ["ii"] = "@conditional.inner",
           ["a/"] = "@comment.outer",
@@ -76,6 +74,11 @@ return {
           ["ar"] = "@return.outer",
           ["ir"] = "@return.inner",
         }
+        -- Neovim 0.13 defines native line text objects on these keys.
+        if vim.fn.has("nvim-0.13") == 0 then
+          select_keymaps.al = "@loop.outer"
+          select_keymaps.il = "@loop.inner"
+        end
         for key, query in pairs(select_keymaps) do
           vim.keymap.set({ "x", "o" }, key, function()
             ts_select.select_textobject(query, "textobjects")

@@ -726,7 +726,8 @@ Provides syntax-aware text objects using treesitter. These work with any operato
 | `ac`/`ic` | Outer/inner class |
 | `ap`/`ip` | Outer/inner parameter |
 | `aa`/`ia` | Outer/inner attribute (decorators, annotations) |
-| `al`/`il` | Outer/inner loop |
+| `al` | All lines in the buffer (built-in on 0.13+). Outer loop on 0.12. |
+| `il` | Current line without leading or trailing whitespace (built-in on 0.13+). Inner loop on 0.12. |
 | `ai`/`ii` | Outer/inner conditional |
 | `a/`/`i/` | Outer/inner comment |
 | `ab`/`ib` | Outer/inner block |
