@@ -104,8 +104,7 @@ Window focus has no effect on pane fading. Terminal settings include smooth
 scrolling and resizing, copy on selection, and the Warp cursor shader. The
 experimental Quick Terminal replaces Ghostty's: it drops from the top of the
 display with the mouse at 80% width and 50% height, with its toolbar on hover.
-Record its global shortcut, ``Cmd-` ``, under Shortcuts in Rex Settings; the
-installer cannot set it.
+`rex/init.lua` binds ``Cmd-` `` to toggle it from any app.
 Auto appearance uses Merino Light and
 SubMonokai with both extended palettes enabled. On a new Mac, use **Import
 Theme File** to add and select the bundled SubMonokai theme as described above.

@@ -42,7 +42,7 @@ function run() {
     cursorShadersEnabled: true,
     cursorShader: "warp",
     // Experimental; drop this once Quick Terminal leaves Experimental Features.
-    // Record its Cmd-` global shortcut in Rex Settings: it has no preference key.
+    // init.lua binds its global Cmd-` shortcut.
     "experiments.isQuickTerminalEnabled": true,
     // Drops from the top like Ghostty's did; Rex opens it on the mouse's display.
     quickTerminalPin: "top",

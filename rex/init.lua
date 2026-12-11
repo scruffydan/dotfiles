@@ -22,6 +22,9 @@ rex.action({
   run = function() rex.client.queue("client.tab.close_others") end,
 })
 
+-- Rex registers this action's binding as a global shortcut, replacing Ghostty's cmd+`.
+rex.bind("cmd+`", "client.quick_terminal.toggle")
+
 -- Leave bare Ctrl-h/j/k/l available to terminal applications and SSH.
 bind("\\", "pane.split", { direction = "right" })
 bind("shift+\\", "pane.split", { direction = "right" })
