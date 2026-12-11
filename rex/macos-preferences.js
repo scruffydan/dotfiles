@@ -41,6 +41,14 @@ function run() {
     terminalSelectionRoundedCorners: true,
     cursorShadersEnabled: true,
     cursorShader: "warp",
+    // Experimental; drop this once Quick Terminal leaves Experimental Features.
+    // init.lua binds its global Cmd-` shortcut.
+    "experiments.isQuickTerminalEnabled": true,
+    quickTerminalDisplay: "containingPointer",
+    quickTerminalPin: "top",
+    quickTerminalPinWidthPercent: 80,
+    quickTerminalPinHeightPercent: 50,
+    quickTerminalToolbarBehavior: "onHover",
   };
 
   const data = prefs.dataForKey("Workspace.customThemes");

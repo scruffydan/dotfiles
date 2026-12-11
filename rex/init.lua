@@ -13,6 +13,15 @@ bind(",", "client.tab.rename")
 for index = 1, 9 do
   bind(tostring(index), "client.tab.goto", { index = index })
 end
+-- A titled action appears in the Ctrl-q palette.
+rex.action({
+  name = "dotfiles_close_other_tabs",
+  title = "Close all other tabs",
+  run = function() rex.client.queue("client.tab.close_others") end,
+})
+
+-- Rex registers this action's binding as a global shortcut, replacing Ghostty's cmd+`.
+rex.bind("cmd+`", "client.quick_terminal.toggle")
 
 -- Leave bare Ctrl-h/j/k/l available to terminal applications and SSH.
 bind("\\", "pane.split", { direction = "right" })

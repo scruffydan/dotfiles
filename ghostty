@@ -44,12 +44,3 @@ window-inherit-working-directory = false
 # In order to stop this for all keyboard layouts we set the following
 # More info https://ghostty.org/docs/config/reference#macos-option-as-alt
 macos-option-as-alt = true
-
-############################
-### Quick Terminal Setup ###
-############################
-# cmd+` for quick terminal toggle
-keybind = global:cmd+grave_accent=toggle_quick_terminal
-quick-terminal-position = top
-quick-terminal-size = 50%,1080px
-quick-terminal-screen = mouse
