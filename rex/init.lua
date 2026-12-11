@@ -75,6 +75,15 @@ rex.action({
 bind("`", "dotfiles_toggle_floating")
 bind("shift+`", "pane.float")
 
+-- rex.set can't change app appearance, so apply the macOS preferences on each
+-- load instead of relying on rex-install.sh. Rex reads them when it launches.
+local osascript = io.open("/usr/bin/osascript", "r")
+if osascript then
+  osascript:close()
+  local preferences_script = os.getenv("HOME") .. "/dotfiles/rex/macos-preferences.js"
+  assert(rex.exec.start({ "/usr/bin/osascript", "-l", "JavaScript", preferences_script }, { detach = true }))
+end
+
 local main_script = os.getenv("HOME") .. "/dotfiles/rex/ensure-main.lua"
 rex.action({
   name = "dotfiles_ensure_main",
