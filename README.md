@@ -98,7 +98,7 @@ missing faces of the bundled SauceCodePro Nerd Font Mono in
 `~/Library/Fonts`, and the preferences set the terminal font to that family at 16 pt.
 Quit and reopen Rex to pick up the settings. They include the Classic tinted interface,
 an always-visible top toolbar, and compact panes with headers on hover. Like tmux,
-the active pane has a 40% SubMonokai yellow edge highlight, which moves between
+the active pane has a solid SubMonokai yellow edge highlight, which moves between
 panes, and inactive panes dim their surfaces to 75% while their text stays bright.
 Window focus has no effect on pane fading. Terminal settings include smooth
 scrolling and resizing, copy on selection, and the Warp cursor shader. Auto appearance uses Merino Light and
