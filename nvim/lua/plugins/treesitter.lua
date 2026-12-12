@@ -225,7 +225,7 @@ return {
 
         -- Enable highlighting and indentation
         if pcall(vim.treesitter.start, ev.buf, lang) then
-          vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          vim.bo[ev.buf].indentexpr = treesitter.indentexpr
         end
       end,
     })
