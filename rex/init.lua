@@ -13,7 +13,7 @@ bind(",", "client.tab.rename")
 for index = 1, 9 do
   bind(tostring(index), "client.tab.goto", { index = index })
 end
--- A titled action appears in the Ctrl-q palette.
+-- A titled action appears in the Cmd-Shift-P command palette.
 rex.action({
   name = "dotfiles_close_other_tabs",
   title = "Close all other tabs",

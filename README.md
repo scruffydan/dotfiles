@@ -128,7 +128,7 @@ and panes:
 | `p` | Paste the clipboard into the pane |
 | `[`, `]` | Jump to the previous or next shell prompt. This needs prompts marked with OSC 133. |
 | `a`, `A` | Filter the sidebar to tabs with program activity, or open the activity popup |
-| Backtick | Open a new floating pane |
+| Backtick | Create a floating pane if none exist, otherwise hide or restore all floating panes in the current tab |
 | Tilde | Float or dock the focused pane |
 | `Ctrl-a` | Send a literal `Ctrl-a` to the active terminal |
 
