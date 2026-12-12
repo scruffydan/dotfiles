@@ -54,25 +54,11 @@ if vim.fn.executable("rg") == 1 then
   end, { desc = 'Toggle grep gitignore respect' })
 end
 
--- Completion mode: "blink" | "off"
--- Initialize to blink mode
-vim.g.completion_mode = vim.g.completion_mode or "blink"
-
--- Helper function to update completion states
-local function set_completion_mode(mode)
-  vim.g.blink_cmp_enabled = (mode == "blink")
-end
-
--- Initialize blink.cmp state (keymaps.lua loads before blink.lua)
-set_completion_mode(vim.g.completion_mode)
-
--- Toggle completion mode
+-- Blink completion
+vim.g.blink_cmp_enabled = true
 vim.keymap.set("n", "<leader>tc", function()
-  local current = vim.g.completion_mode
-  local next_mode = current == "blink" and "off" or "blink"
-  vim.g.completion_mode = next_mode
-  set_completion_mode(next_mode)
-  vim.notify("Completion: " .. next_mode, vim.log.levels.INFO)
+  vim.g.blink_cmp_enabled = not vim.g.blink_cmp_enabled
+  vim.notify("Completion: " .. (vim.g.blink_cmp_enabled and "blink" or "off"), vim.log.levels.INFO)
 end, { desc = "Toggle completion (blink/off)" })
 
 vim.keymap.set("i", "<S-Tab>", function()
