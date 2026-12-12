@@ -222,6 +222,8 @@ at startup through `user.js`, along with enabling workspace container routing.
 
 ### Neovim Configuration
 
+This configuration targets Neovim 0.13. Run `:checkhealth` after installation.
+
 - **Nerd Font** - Required for Neovide and icons in which-key, Oil, and other plugins
   - macOS: `brew install --cask font-sauce-code-pro-nerd-font`
   - Linux/Windows/FreeBSD: Download from [Nerd Fonts](https://www.nerdfonts.com/font-downloads)
@@ -823,7 +825,7 @@ git mergetool          # Resolve merge conflicts using nvimdiff
 | `<leader>td` | Toggle diagnostic virtual text (ghost text) |
 | `<leader>tG` | Toggle grep gitignore respect (on/off) |
 | `<leader>th` | Toggle Harper grammar checker |
-| `<leader>tl` | Toggle LSP globally |
+| `<leader>tl` | Toggle LSP globally. Changes to Harper while LSP is off apply when it resumes. |
 | `<leader>tL` | Toggle codelens (buffer, run with `grx`) |
 | `<leader>tm` | Toggle Markdown render |
 | `<leader>tv` | Toggle CSV view |

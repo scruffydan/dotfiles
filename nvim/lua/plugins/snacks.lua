@@ -276,9 +276,9 @@ return {
     -- Disable blink.cmp in snacks picker/input buffers
     vim.api.nvim_create_autocmd("FileType", {
       pattern = "snacks_*",
-      callback = function()
-        vim.b.blink_cmp_enabled = false
-        vim.b.minipairs_disable = true
+      callback = function(ev)
+        vim.b[ev.buf].completion = false
+        vim.b[ev.buf].minipairs_disable = true
       end,
     })
   end,

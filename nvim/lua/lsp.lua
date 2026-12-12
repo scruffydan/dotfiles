@@ -13,21 +13,14 @@ local function set_lsp_enabled(enabled)
   vim.g.lsp_enabled = enabled
 
   if not enabled then
-    -- Snapshot currently enabled configs before disabling them.
+    -- Unfiltered get_configs() evaluates every server on the runtime path.
     enabled_configs = {}
-    for _, config in ipairs(vim.lsp.get_configs()) do
-      if vim.lsp.is_enabled(config.name) then
-        enabled_configs[config.name] = true
-        vim.lsp.enable(config.name, false)
-      end
-    end
-  else
-    -- Restore previously enabled configs.
-    for name, _ in pairs(enabled_configs) do
-      vim.lsp.enable(name, true)
+    for _, config in ipairs(vim.lsp.get_configs({ enabled = true })) do
+      enabled_configs[config.name] = true
     end
   end
 
+  vim.lsp.enable(vim.tbl_keys(enabled_configs), enabled)
   vim.diagnostic.enable(enabled)
   if not enabled then
     vim.diagnostic.reset()
@@ -99,7 +92,11 @@ end, { desc = "Toggle diagnostic virtual text" })
 -- Toggle Harper grammar checker
 vim.keymap.set("n", "<leader>th", function()
   vim.g.harper_enabled = not vim.g.harper_enabled
-  vim.lsp.enable("harper_ls", vim.g.lsp_enabled and vim.g.harper_enabled)
+  if vim.g.lsp_enabled then
+    vim.lsp.enable("harper_ls", vim.g.harper_enabled)
+  else
+    enabled_configs.harper_ls = vim.g.harper_enabled or nil
+  end
   vim.notify("Harper " .. (vim.g.harper_enabled and "enabled" or "disabled"), vim.log.levels.INFO)
 end, { desc = "Toggle Harper grammar checker" })
 
