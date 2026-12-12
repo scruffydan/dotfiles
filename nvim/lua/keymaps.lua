@@ -54,25 +54,11 @@ if vim.fn.executable("rg") == 1 then
   end, { desc = 'Toggle grep gitignore respect' })
 end
 
--- Completion mode: "blink" | "off"
--- Initialize to blink mode
-vim.g.completion_mode = vim.g.completion_mode or "blink"
-
--- Helper function to update completion states
-local function set_completion_mode(mode)
-  vim.g.blink_cmp_enabled = (mode == "blink")
-end
-
--- Initialize blink.cmp state (keymaps.lua loads before blink.lua)
-set_completion_mode(vim.g.completion_mode)
-
--- Toggle completion mode
+-- Blink completion
+vim.g.blink_cmp_enabled = true
 vim.keymap.set("n", "<leader>tc", function()
-  local current = vim.g.completion_mode
-  local next_mode = current == "blink" and "off" or "blink"
-  vim.g.completion_mode = next_mode
-  set_completion_mode(next_mode)
-  vim.notify("Completion: " .. next_mode, vim.log.levels.INFO)
+  vim.g.blink_cmp_enabled = not vim.g.blink_cmp_enabled
+  vim.notify("Completion: " .. (vim.g.blink_cmp_enabled and "blink" or "off"), vim.log.levels.INFO)
 end, { desc = "Toggle completion (blink/off)" })
 
 vim.keymap.set("i", "<S-Tab>", function()
@@ -108,6 +94,8 @@ vim.keymap.set('n', 'Y', '"+y$', { desc = 'Yank to end of line to clipboard' })
 
 -- Search
 vim.keymap.set('n', '<Esc>', ':nohlsearch<CR>', { silent = true, desc = 'Clear search highlights' })
+vim.keymap.set("n", "<leader>fn", "<Cmd>messages<CR>", { desc = "Message history" })
+vim.keymap.set("n", "<leader>sz", "z=", { desc = "Spell suggestions" })
 vim.keymap.set('n', '<leader>su', function()
   vim.cmd('packadd nvim.undotree')
   vim.cmd.Undotree()
@@ -123,7 +111,16 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Working directory
+-- Filetype and working directory
+vim.keymap.set("n", "<leader>cf", function()
+  local buf = vim.api.nvim_get_current_buf()
+  vim.ui.select(vim.fn.getcompletion("", "filetype"), { prompt = "Set filetype" }, function(ft)
+    if not ft or not vim.api.nvim_buf_is_loaded(buf) then return end
+    vim.bo[buf].filetype = ft
+    vim.notify("Filetype set to: " .. ft, vim.log.levels.INFO)
+  end)
+end, { desc = "Set filetype" })
+
 vim.keymap.set('n', '<leader>cd', function()
   vim.cmd('cd %:h')
   vim.notify(vim.fn.getcwd(), vim.log.levels.INFO)

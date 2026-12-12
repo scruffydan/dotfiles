@@ -114,14 +114,15 @@ return {
           ["[?"] = { move.goto_previous_end, "@comment.outer", "Previous comment end" },
           ["]="] = { move.goto_next_start, "@assignment.outer", "Next assignment" },
           ["[="] = { move.goto_previous_start, "@assignment.outer", "Previous assignment" },
-          ["]n"] = { move.goto_next_start, "@number.inner", "Next number" },
-          ["[n"] = { move.goto_previous_start, "@number.inner", "Previous number" },
+          -- Leave Visual ]n and [n to Neovim's native node selection.
+          ["]n"] = { move.goto_next_start, "@number.inner", "Next number", modes = { "n", "o" } },
+          ["[n"] = { move.goto_previous_start, "@number.inner", "Previous number", modes = { "n", "o" } },
           ["]r"] = { move.goto_next_start, "@return.outer", "Next return" },
           ["[r"] = { move.goto_previous_start, "@return.outer", "Previous return" },
         }
         for key, mapping in pairs(move_keymaps) do
           local fn, query, desc = mapping[1], mapping[2], mapping[3]
-          vim.keymap.set({ "n", "x", "o" }, key, function()
+          vim.keymap.set(mapping.modes or { "n", "x", "o" }, key, function()
             fn(query, "textobjects")
           end, { desc = desc })
         end
@@ -224,7 +225,7 @@ return {
 
         -- Enable highlighting and indentation
         if pcall(vim.treesitter.start, ev.buf, lang) then
-          vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          vim.bo[ev.buf].indentexpr = treesitter.indentexpr
         end
       end,
     })

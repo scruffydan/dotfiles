@@ -224,7 +224,18 @@ at startup through `user.js`, along with enabling workspace container routing.
 
 This configuration targets Neovim 0.13. Run `:checkhealth` after installation.
 
-To test the global LSP toggle, run `nvim --clean --headless -l tests/nvim_lsp.lua` from the repository root.
+Neovim's experimental UI2 groups notifications and ordinary editor messages
+in a rounded window at the bottom right. The window uses up to a quarter of
+the editor height. Each message disappears after three seconds. Use
+`<leader>fn` to open the message history (`:messages`).
+
+The statusline shows Neovim's average progress and task count alongside active
+language server tasks such as indexing. Each server reports its own task title
+and may include a percentage. The progress display disappears when work ends.
+
+From the repository root, run `nvim --clean --headless -l tests/nvim_lsp.lua`
+to test the global LSP toggle. Once the plugins are installed, run
+`nvim --clean --headless -l tests/nvim_progress.lua` to test statusline progress.
 
 - **Nerd Font** - Required for Neovide and icons in which-key, Oil, and other plugins
   - macOS: `brew install --cask font-sauce-code-pro-nerd-font`
@@ -479,7 +490,7 @@ Neovim uses its built-in `Ctrl-w` commands to move between splits.
 | `<leader>fC` | Command history |
 | `<leader>fd` | Diagnostics (workspace) |
 | `<leader>ff` | Find files |
-| `<leader>fn` | Notification history |
+| `<leader>fn` | Message history (`:messages`) |
 | `<leader>fg` | Live grep |
 | `<leader>fh` | Recent files |
 | `<leader>fH` | Help tags |
@@ -606,7 +617,7 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | Keymap | Action |
 |--------|--------|
 | `<leader>cd` | Change CWD to current directory (works globally and in Oil) |
-| `<leader>cf` | Set filetype |
+| `<leader>cf` | Set the current buffer's filetype via `vim.ui.select` |
 
 ### Search - Buffer/Local
 
@@ -618,7 +629,7 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | `<leader>sG` | Grep open buffers |
 | `<leader>ss` | Document symbols (Snacks sidebar, right side, document order) |
 | `<leader>st` | Treesitter symbols |
-| `<leader>sz` | Spell suggestions |
+| `<leader>sz` | Spell suggestions (alias for `z=`) |
 
 ### Search and Replace (grug-far)
 
@@ -657,8 +668,7 @@ Spell checking is enabled by default using Neovim's built-in spell checker. Harp
 |--------|--------|
 | `<leader>ts` | Toggle spell checking on/off |
 | `<leader>th` | Toggle Harper grammar checker |
-| `<leader>sz` | Spell suggestions (Snacks picker) |
-| `z=` | Spell suggestions (classic Vim menu) |
+| `z=`, `<leader>sz` | Show native spell suggestions in Neovim's order through the Snacks picker |
 | `]s` | Jump to next misspelled word |
 | `[s` | Jump to previous misspelled word |
 | `zg` | Add word to dictionary (`~/dotfiles/nvim/spell/en.utf-8.add`) |
@@ -667,7 +677,7 @@ Spell checking is enabled by default using Neovim's built-in spell checker. Harp
 
 ### LSP
 
-Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/lua/lsp.lua`.
+Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/lua/lsp.lua` and `nvim/lua/plugins/snacks.lua`.
 
 **Built-in Keymaps (Neovim 0.12+ defaults):**
 
@@ -689,9 +699,7 @@ Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/
 |--------|--------|
 | `gd` | Go to definition |
 | `gD` | Go to declaration |
-| `<leader>la` | Code action (normal and visual mode) |
-| `<leader>lc` | Detach LSP client (Snacks picker) |
-| `<leader>lR` | Rename symbol |
+| `<leader>lc` | Detach an LSP client from the current buffer via `vim.ui.select` |
 | `<leader>lf` | Find definitions (Snacks picker) |
 | `<leader>lr` | References (Snacks picker) |
 | `<leader>li` | Incoming calls (who calls this) |
@@ -754,7 +762,7 @@ Provides syntax-aware text objects using treesitter. These work with any operato
 | `ar`/`ir` | Outer/inner return statement |
 | `an`/`in` | Incremental selection expand/shrink (LSP `selectionRange`, built-in 0.12+) |
 
-**Movement** (jump between text objects, works in normal, visual, and operator-pending modes):
+**Movement** (Normal, Visual, and operator-pending modes unless noted):
 
 | Keymap | Action |
 |--------|--------|
@@ -773,7 +781,8 @@ Provides syntax-aware text objects using treesitter. These work with any operato
 | `]/`/`[/` | Next/previous comment start |
 | `]?`/`[?` | Next/previous comment end |
 | `]=`/`[=` | Next/previous assignment |
-| `]n`/`[n` | Next/previous number |
+| `]n`/`[n` | Jump to the next/previous number (Normal and operator-pending) |
+| `]n`/`[n` | Select the next/previous Tree-sitter node (Visual, built-in) |
 | `]r`/`[r` | Next/previous return |
 
 ### Diff (CodeDiff)
