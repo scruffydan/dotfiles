@@ -111,7 +111,16 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Working directory
+-- Filetype and working directory
+vim.keymap.set("n", "<leader>cf", function()
+  local buf = vim.api.nvim_get_current_buf()
+  vim.ui.select(vim.fn.getcompletion("", "filetype"), { prompt = "Set filetype" }, function(ft)
+    if not ft or not vim.api.nvim_buf_is_loaded(buf) then return end
+    vim.bo[buf].filetype = ft
+    vim.notify("Filetype set to: " .. ft, vim.log.levels.INFO)
+  end)
+end, { desc = "Set filetype" })
+
 vim.keymap.set('n', '<leader>cd', function()
   vim.cmd('cd %:h')
   vim.notify(vim.fn.getcwd(), vim.log.levels.INFO)

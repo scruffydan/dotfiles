@@ -65,6 +65,24 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
+vim.keymap.set("n", "<leader>lc", function()
+  local buf = vim.api.nvim_get_current_buf()
+  local clients = vim.lsp.get_clients({ bufnr = buf })
+  if #clients == 0 then
+    vim.notify("No LSP clients attached to this buffer", vim.log.levels.INFO)
+    return
+  end
+
+  vim.ui.select(clients, {
+    prompt = "Detach LSP client",
+    format_item = function(client) return client.name end,
+  }, function(client)
+    if not client or not vim.lsp.buf_is_attached(buf, client.id) then return end
+    vim.lsp.buf_detach_client(buf, client.id)
+    vim.notify("Detached LSP: " .. client.name, vim.log.levels.INFO)
+  end)
+end, { desc = "Detach LSP client" })
+
 -- Toggle LSP globally
 vim.keymap.set("n", "<leader>tl", function()
   set_lsp_enabled(not vim.g.lsp_enabled)

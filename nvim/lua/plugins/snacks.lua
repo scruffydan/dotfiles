@@ -204,43 +204,6 @@ return {
           -- Disable picker sorting to preserve document order (line/column position)
           sort = { fields = {} },
         },
-
-        -- Set buffer filetype from available filetypes
-        filetype = {
-          -- Deferred to avoid vim.fn.getcompletion() at startup
-          finder = function()
-            return vim.tbl_map(function(ft)
-              return { text = ft }
-            end, vim.fn.getcompletion("", "filetype"))
-          end,
-          format = "text",
-          preview = "none",
-          layout = { preset = "select" },
-          confirm = function(picker, item)
-            picker:close()
-            if not item then return end
-            vim.bo.filetype = item.text
-            vim.notify("Filetype set to: " .. item.text, vim.log.levels.INFO)
-          end,
-        },
-
-        -- Detach LSP clients from current buffer
-        lsp_clients = {
-          finder = function()
-            return vim.tbl_map(function(client)
-              return { text = client.name, client_id = client.id }
-            end, vim.lsp.get_clients({ bufnr = 0 }))
-          end,
-          format = "text",
-          preview = "none",
-          layout = { preset = "select" },
-          confirm = function(picker, item)
-            picker:close()
-            if not item then return end
-            vim.lsp.buf_detach_client(0, item.client_id)
-            vim.notify("Detached LSP: " .. item.text, vim.log.levels.INFO)
-          end,
-        },
       },
     },
     bigfile = {
@@ -299,9 +262,6 @@ return {
     { "<leader>fr", function() Snacks.picker.registers() end, desc = "Registers" },
     { "<leader>fw", function() Snacks.picker.grep_word() end, desc = "Grep word", mode = { "n", "x" } },
 
-    -- Change (buffer/local)
-    { "<leader>cf", function() Snacks.picker.pick("filetype") end, desc = "Set filetype" },
-
     -- Search (buffer/local)
     { "<leader>sb", function() Snacks.picker.buffers() end, desc = "Buffers" },
     { "<leader>sd", function() Snacks.picker.diagnostics_buffer() end, desc = "Diagnostics (buffer)" },
@@ -325,7 +285,6 @@ return {
     { "<leader>ghp", function() Snacks.picker.gh_pr() end, desc = "GitHub PRs" },
 
     -- LSP
-    { "<leader>lc", function() Snacks.picker.pick("lsp_clients") end, desc = "Detach LSP client" },
     { "<leader>lf", function() Snacks.picker.lsp_definitions() end, desc = "Find definitions" },
     { "<leader>li", function() Snacks.picker.lsp_incoming_calls() end, desc = "Incoming calls" },
     { "<leader>lI", function() Snacks.picker.lsp_implementations() end, desc = "Implementations" },

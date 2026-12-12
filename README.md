@@ -617,7 +617,7 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | Keymap | Action |
 |--------|--------|
 | `<leader>cd` | Change CWD to current directory (works globally and in Oil) |
-| `<leader>cf` | Set filetype |
+| `<leader>cf` | Set the current buffer's filetype via `vim.ui.select` |
 
 ### Search - Buffer/Local
 
@@ -699,7 +699,7 @@ Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/
 |--------|--------|
 | `gd` | Go to definition |
 | `gD` | Go to declaration |
-| `<leader>lc` | Detach LSP client (Snacks picker) |
+| `<leader>lc` | Detach an LSP client from the current buffer via `vim.ui.select` |
 | `<leader>lf` | Find definitions (Snacks picker) |
 | `<leader>lr` | References (Snacks picker) |
 | `<leader>li` | Incoming calls (who calls this) |
