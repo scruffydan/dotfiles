@@ -270,9 +270,8 @@ add-zsh-hook precmd _load_syntax_highlighting
 ## Prompt marks ##
 ##################
 
-# Mark prompts and command output with OSC 133 so terminals such as Rex can
-# jump between prompts. Ghostty's own shell integration already marks them.
-if [[ $TERM_PROGRAM != ghostty && $TERM != (dumb|linux|cons*) ]]; then
+# Mark prompts and command output for Rex's prompt jumps, including over SSH.
+if [[ $TERM == xterm-rex ]]; then
   _prompt_mark_start() {
     print -n '\e]133;A\a'
   }

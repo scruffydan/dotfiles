@@ -13,7 +13,7 @@ bind(",", "client.tab.rename")
 for index = 1, 9 do
   bind(tostring(index), "client.tab.goto", { index = index })
 end
--- A titled action appears in the Ctrl-q palette.
+-- A titled action appears in the Cmd-Shift-P command palette.
 rex.action({
   name = "dotfiles_close_other_tabs",
   title = "Close all other tabs",
@@ -38,11 +38,11 @@ bind("z", "pane.zoom")
 -- Escape exits the mode and restores normal terminal input. Focus stays out
 -- of the mode so plain h/j/k/l always reach the terminal after one move.
 rex.mode("nav", { exclusive = true })
-local function repeatable(key, action, args)
+local function repeatable(key, title, action, args)
   local name = "dotfiles_nav_" .. key:gsub("%+", "_")
   rex.action({
     name = name,
-    title = "Repeatable " .. action .. (args and args.direction and " " .. args.direction or ""),
+    title = title .. " (Repeat)",
     run = function()
       rex.client.queue(action, args)
       rex.client.queue("client.mode.enter", { name = "nav" })
@@ -59,11 +59,12 @@ for _, binding in ipairs({
   { "l", "right" },
 }) do
   local key, direction = binding[1], binding[2]
-  repeatable("ctrl+" .. key, "pane.move." .. direction)
-  repeatable("shift+" .. key, "pane.resize", { direction = direction })
+  local label = direction:gsub("^%l", string.upper)
+  repeatable("ctrl+" .. key, "Move Pane " .. label, "pane.move." .. direction)
+  repeatable("shift+" .. key, "Resize Pane " .. label, "pane.resize", { direction = direction })
 end
-repeatable("n", "client.tab.next")
-repeatable("shift+n", "client.tab.previous")
+repeatable("n", "Next Tab", "client.tab.next")
+repeatable("shift+n", "Previous Tab", "client.tab.previous")
 
 bind(".", "session.rename")
 bind("ctrl+s", "session.switch")
