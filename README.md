@@ -126,7 +126,7 @@ and panes:
 | `Ctrl-q` | Open a menu of session, tab, and pane actions. The full command palette stays on `Cmd-Shift-P`. |
 | `Esc` | Enter copy mode |
 | `p` | Paste the clipboard into the pane |
-| `[`, `]` | Jump to the previous or next shell prompt. This needs prompts marked with OSC 133. |
+| `[`, `]` | Jump to the previous or next shell prompt. The Zsh config adds OSC 133 marks only when `TERM=xterm-rex`. |
 | `a`, `A` | Filter the sidebar to tabs with program activity, or open the activity popup |
 | Backtick | Create a floating pane if none exist, otherwise hide or restore all floating panes in the current tab |
 | Tilde | Float or dock the focused pane |
