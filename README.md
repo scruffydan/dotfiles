@@ -666,7 +666,7 @@ Spell checking is enabled by default using Neovim's built-in spell checker. Harp
 
 ### LSP
 
-Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/lua/lsp.lua`.
+Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/lua/lsp.lua` and `nvim/lua/plugins/snacks.lua`.
 
 **Built-in Keymaps (Neovim 0.12+ defaults):**
 
@@ -688,9 +688,7 @@ Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/
 |--------|--------|
 | `gd` | Go to definition |
 | `gD` | Go to declaration |
-| `<leader>la` | Code action (normal and visual mode) |
 | `<leader>lc` | Detach LSP client (Snacks picker) |
-| `<leader>lR` | Rename symbol |
 | `<leader>lf` | Find definitions (Snacks picker) |
 | `<leader>lr` | References (Snacks picker) |
 | `<leader>li` | Incoming calls (who calls this) |

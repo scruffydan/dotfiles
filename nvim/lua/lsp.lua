@@ -60,11 +60,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "gd", vim.lsp.buf.definition, "Go to definition")
     map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
 
-    -- LSP actions (leader mappings)
-    -- Note: Snacks picker keymaps (<leader>lr, <leader>lf, etc.) are in plugins/snacks.lua
-    map({ "n", "x" }, "<leader>la", vim.lsp.buf.code_action, "Code action")
-    map("n", "<leader>lR", vim.lsp.buf.rename, "Rename symbol")
-
     -- Diagnostics
     map("n", "<leader>ld", vim.diagnostic.open_float, "Show diagnostics")
   end,
