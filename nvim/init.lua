@@ -27,8 +27,14 @@ vim.opt.signcolumn = "yes"  -- Always show signcolumn
 vim.opt.winborder = "rounded"  -- Rounded border on floating windows
 vim.opt.pumborder = "rounded"  -- Rounded border on completion popup
 
--- Show long plugin messages without blocking for Enter; keep history in :messages
-require("vim._core.ui2").enable({})
+-- Show notifications in one temporary float and keep progress on the command line.
+vim.opt.messagesopt:append({ timeout = 3000 })
+require("vim._core.ui2").enable({
+  msg = {
+    targets = { default = "msg", progress = "cmd" },
+    msg = { height = 0.25 },
+  },
+})
 
 -- GUI font for Neovide (and other GUI clients)
 vim.opt.guifont = "SauceCodePro NFM:h16"

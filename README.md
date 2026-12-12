@@ -224,6 +224,11 @@ at startup through `user.js`, along with enabling workspace container routing.
 
 This configuration targets Neovim 0.13. Run `:checkhealth` after installation.
 
+Neovim's experimental UI2 groups notifications and ordinary editor messages
+in a rounded window at the bottom right. The window uses up to a quarter of
+the editor height. Each message disappears after three seconds. Use
+`<leader>fn` to open the message history (`:messages`).
+
 The statusline shows Neovim's average progress and task count alongside active
 language server tasks such as indexing. Each server reports its own task title
 and may include a percentage. The progress display disappears when work ends.
@@ -485,7 +490,7 @@ Neovim uses its built-in `Ctrl-w` commands to move between splits.
 | `<leader>fC` | Command history |
 | `<leader>fd` | Diagnostics (workspace) |
 | `<leader>ff` | Find files |
-| `<leader>fn` | Notification history |
+| `<leader>fn` | Message history (`:messages`) |
 | `<leader>fg` | Live grep |
 | `<leader>fh` | Recent files |
 | `<leader>fH` | Help tags |

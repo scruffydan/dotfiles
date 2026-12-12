@@ -27,11 +27,6 @@ return {
   priority = 1000,
   lazy = false,
   opts = {
-    notifier = {
-      enabled = true,
-      timeout = 3000, -- ms
-      style = "compact",
-    },
     gitbrowse = {
       notify = true,
     },
@@ -299,7 +294,6 @@ return {
     { "<leader>fk", function() Snacks.picker.keymaps() end, desc = "Keymaps" },
     { "<leader>fL", function() Snacks.picker.loclist() end, desc = "Location list" },
     { "<leader>fm", function() Snacks.picker.marks() end, desc = "Marks" },
-    { "<leader>fn", function() Snacks.notifier.show_history() end, desc = "Notification history" },
     { "<leader>fp", function() Snacks.picker.projects() end, desc = "Projects" },
     { "<leader>fq", function() Snacks.picker.qflist() end, desc = "Quickfix list" },
     { "<leader>fr", function() Snacks.picker.registers() end, desc = "Registers" },

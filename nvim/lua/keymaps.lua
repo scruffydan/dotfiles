@@ -108,6 +108,7 @@ vim.keymap.set('n', 'Y', '"+y$', { desc = 'Yank to end of line to clipboard' })
 
 -- Search
 vim.keymap.set('n', '<Esc>', ':nohlsearch<CR>', { silent = true, desc = 'Clear search highlights' })
+vim.keymap.set("n", "<leader>fn", "<Cmd>messages<CR>", { desc = "Message history" })
 vim.keymap.set("n", "<leader>sz", "z=", { desc = "Spell suggestions" })
 vim.keymap.set('n', '<leader>su', function()
   vim.cmd('packadd nvim.undotree')
