@@ -137,13 +137,11 @@ return {
           end,
         },
 
-        spelling = {
-          layout = {
-            preset = "select",
+        select = {
+          kinds = {
+            -- Keep Neovim's suggestion order even when filtering.
+            spell = { sort = { fields = { "idx" } } },
           },
-          -- Preserve spellsuggest order (sorted by likelihood)
-          sort = { fields = {} },
-          matcher = { sort_empty = false },
         },
 
         jumps = {
@@ -317,7 +315,6 @@ return {
     { "<leader>sG", function() Snacks.picker.grep_buffers() end, desc = "Grep open buffers" },
     { "<leader>ss", function() Snacks.picker.lsp_symbols() end, desc = "Document symbols" },
     { "<leader>st", function() Snacks.picker.treesitter() end, desc = "Treesitter symbols" },
-    { "<leader>sz", function() Snacks.picker.spelling() end, desc = "Spell suggestions" },
 
     -- Git
     { "<leader>gB", function() Snacks.picker.git_branches() end, desc = "Git branches" },

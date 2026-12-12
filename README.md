@@ -618,7 +618,7 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | `<leader>sG` | Grep open buffers |
 | `<leader>ss` | Document symbols (Snacks sidebar, right side, document order) |
 | `<leader>st` | Treesitter symbols |
-| `<leader>sz` | Spell suggestions |
+| `<leader>sz` | Spell suggestions (alias for `z=`) |
 
 ### Search and Replace (grug-far)
 
@@ -657,8 +657,7 @@ Spell checking is enabled by default using Neovim's built-in spell checker. Harp
 |--------|--------|
 | `<leader>ts` | Toggle spell checking on/off |
 | `<leader>th` | Toggle Harper grammar checker |
-| `<leader>sz` | Spell suggestions (Snacks picker) |
-| `z=` | Spell suggestions (classic Vim menu) |
+| `z=`, `<leader>sz` | Show native spell suggestions in Neovim's order through the Snacks picker |
 | `]s` | Jump to next misspelled word |
 | `[s` | Jump to previous misspelled word |
 | `zg` | Add word to dictionary (`~/dotfiles/nvim/spell/en.utf-8.add`) |
