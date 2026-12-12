@@ -206,23 +206,25 @@ return {
 
     -- Install other parsers on-demand and enable highlighting/indentation
     vim.api.nvim_create_autocmd("FileType", {
-      callback = function()
-        local ft = vim.bo.filetype
+      callback = function(ev)
+        local ft = vim.bo[ev.buf].filetype
         if ft == "" then return end
 
         local lang = vim.treesitter.language.get_lang(ft) or ft
 
         -- Install parser if not already installed and supported
-        if not pcall(vim.treesitter.language.inspect, lang) then
+        local ok, loaded = pcall(vim.treesitter.language.add, lang)
+        if not ok or not loaded then
           local parsers = require("nvim-treesitter.parsers")
           if parsers[lang] then
             treesitter.install(lang)
           end
+          return
         end
 
         -- Enable highlighting and indentation
-        if pcall(vim.treesitter.start) then
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        if pcall(vim.treesitter.start, ev.buf, lang) then
+          vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end,
     })

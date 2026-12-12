@@ -1,4 +1,4 @@
--- LSP Configuration for Neovim 0.12+
+-- LSP configuration for Neovim 0.13
 -- Default configs come from nvim-lspconfig, with local overrides in nvim/lsp/*.lua
 -- Mason-installed servers are auto-enabled by mason-lspconfig
 
@@ -13,21 +13,13 @@ local function set_lsp_enabled(enabled)
   vim.g.lsp_enabled = enabled
 
   if not enabled then
-    -- Snapshot currently enabled configs before disabling them.
-    enabled_configs = {}
-    for _, config in ipairs(vim.lsp.get_configs()) do
-      if vim.lsp.is_enabled(config.name) then
-        enabled_configs[config.name] = true
-        vim.lsp.enable(config.name, false)
-      end
-    end
-  else
-    -- Restore previously enabled configs.
-    for name, _ in pairs(enabled_configs) do
-      vim.lsp.enable(name, true)
-    end
+    -- Unfiltered get_configs() evaluates every server on the runtime path.
+    enabled_configs = vim.tbl_map(function(config)
+      return config.name
+    end, vim.lsp.get_configs({ enabled = true }))
   end
 
+  vim.lsp.enable(enabled_configs, enabled)
   vim.diagnostic.enable(enabled)
   if not enabled then
     vim.diagnostic.reset()
