@@ -753,7 +753,7 @@ Provides syntax-aware text objects using treesitter. These work with any operato
 | `ar`/`ir` | Outer/inner return statement |
 | `an`/`in` | Incremental selection expand/shrink (LSP `selectionRange`, built-in 0.12+) |
 
-**Movement** (jump between text objects, works in normal, visual, and operator-pending modes):
+**Movement** (Normal, Visual, and operator-pending modes unless noted):
 
 | Keymap | Action |
 |--------|--------|
@@ -772,7 +772,8 @@ Provides syntax-aware text objects using treesitter. These work with any operato
 | `]/`/`[/` | Next/previous comment start |
 | `]?`/`[?` | Next/previous comment end |
 | `]=`/`[=` | Next/previous assignment |
-| `]n`/`[n` | Next/previous number |
+| `]n`/`[n` | Jump to the next/previous number (Normal and operator-pending) |
+| `]n`/`[n` | Select the next/previous Tree-sitter node (Visual, built-in) |
 | `]r`/`[r` | Next/previous return |
 
 ### Diff (CodeDiff)
