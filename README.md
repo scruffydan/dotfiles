@@ -224,6 +224,8 @@ at startup through `user.js`, along with enabling workspace container routing.
 
 This configuration targets Neovim 0.13. Run `:checkhealth` after installation.
 
+To test the global LSP toggle, run `nvim --clean --headless -l tests/nvim_lsp.lua` from the repository root.
+
 - **Nerd Font** - Required for Neovide and icons in which-key, Oil, and other plugins
   - macOS: `brew install --cask font-sauce-code-pro-nerd-font`
   - Linux/Windows/FreeBSD: Download from [Nerd Fonts](https://www.nerdfonts.com/font-downloads)

@@ -1,4 +1,4 @@
--- LSP Configuration for Neovim 0.12+
+-- LSP configuration for Neovim 0.13
 -- Default configs come from nvim-lspconfig, with local overrides in nvim/lsp/*.lua
 -- Mason-installed servers are auto-enabled by mason-lspconfig
 
