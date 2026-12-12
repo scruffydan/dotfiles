@@ -224,7 +224,13 @@ at startup through `user.js`, along with enabling workspace container routing.
 
 This configuration targets Neovim 0.13. Run `:checkhealth` after installation.
 
-To test the global LSP toggle, run `nvim --clean --headless -l tests/nvim_lsp.lua` from the repository root.
+The statusline shows Neovim's average progress and task count alongside active
+language server tasks such as indexing. Each server reports its own task title
+and may include a percentage. The progress display disappears when work ends.
+
+From the repository root, run `nvim --clean --headless -l tests/nvim_lsp.lua`
+to test the global LSP toggle. Once the plugins are installed, run
+`nvim --clean --headless -l tests/nvim_progress.lua` to test statusline progress.
 
 - **Nerd Font** - Required for Neovide and icons in which-key, Oil, and other plugins
   - macOS: `brew install --cask font-sauce-code-pro-nerd-font`
