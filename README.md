@@ -825,7 +825,7 @@ git mergetool          # Resolve merge conflicts using nvimdiff
 | `<leader>td` | Toggle diagnostic virtual text (ghost text) |
 | `<leader>tG` | Toggle grep gitignore respect (on/off) |
 | `<leader>th` | Toggle Harper grammar checker |
-| `<leader>tl` | Toggle LSP globally. Changes to Harper while LSP is off apply when it resumes. |
+| `<leader>tl` | Toggle LSP globally |
 | `<leader>tL` | Toggle codelens (buffer, run with `grx`) |
 | `<leader>tm` | Toggle Markdown render |
 | `<leader>tv` | Toggle CSV view |

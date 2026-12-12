@@ -8,16 +8,10 @@ for _, name in ipairs({ "harper_ls", "other", "disabled" }) do
 end
 vim.lsp.enable({ "harper_ls", "other" })
 
-local function toggle(key)
-  vim.fn.maparg(" t" .. key, "n", false, true).callback()
-end
-
-for _, expected in ipairs({ false, true }) do
-  toggle("l")
-  toggle("h")
-  assert(#vim.lsp.get_configs({ enabled = true }) == 0)
-  toggle("l")
-  assert(vim.lsp.is_enabled("harper_ls") == expected)
-  assert(vim.lsp.is_enabled("other"))
-  assert(not vim.lsp.is_enabled("disabled"))
-end
+local toggle = vim.fn.maparg(" tl", "n", false, true).callback
+toggle()
+assert(#vim.lsp.get_configs({ enabled = true }) == 0)
+toggle()
+assert(vim.lsp.is_enabled("harper_ls"))
+assert(vim.lsp.is_enabled("other"))
+assert(not vim.lsp.is_enabled("disabled"))
