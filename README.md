@@ -970,6 +970,11 @@ the Git section blank and fills it in when the current check finishes.
 The full [zsh-async v1.8.6 source snapshot](https://github.com/mafredri/zsh-async/tree/v1.8.6)
 is bundled alongside syntax highlighting.
 
+## Time Machine logs (macOS)
+
+Run `tm-logs` to stream `backupd` messages, including info, without the repetitive
+`LogLimits` notices. Run `tm-errors` for errors and faults only. Press `Ctrl+C` to stop either stream.
+
 ## Zsh Keybindings
 
 | Keymap | Action |
