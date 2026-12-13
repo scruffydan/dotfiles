@@ -25,10 +25,8 @@ alias grep="grep --color=auto"
 alias flushdns='sudo dscacheutil -flushcache;sudo killall -HUP mDNSResponder;echo "DNS flushed"'
 
 # Time Machine
-if [[ $OSTYPE == darwin* ]]; then
-  alias tm-logs="/usr/bin/log stream --style compact --info --predicate 'subsystem == \"com.apple.TimeMachine\" AND process == \"backupd\" AND category != \"LogLimits\"'"
-  alias tm-errors="/usr/bin/log stream --style compact --predicate 'subsystem == \"com.apple.TimeMachine\" AND process == \"backupd\" AND messageType > 2'"
-fi
+alias tm-logs="/usr/bin/log stream --style compact --info --predicate 'subsystem == \"com.apple.TimeMachine\" AND process == \"backupd\" AND category != \"LogLimits\"'"
+alias tm-errors="/usr/bin/log stream --style compact --predicate 'subsystem == \"com.apple.TimeMachine\" AND process == \"backupd\" AND messageType > 2'"
 
 # Display all installed brew packages and their dependencies
 brewdeps() {
