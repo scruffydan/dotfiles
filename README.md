@@ -97,13 +97,15 @@ On macOS the installer, and every Rex config load, applies the
 missing faces of the bundled SauceCodePro Nerd Font Mono in
 `~/Library/Fonts`, and the preferences set the terminal font to that family at 16 pt.
 Quit and reopen Rex to pick up the settings. They include the Classic tinted interface,
-an always-visible top toolbar, and compact panes with headers on hover. Like tmux,
-the active pane has a solid SubMonokai yellow edge highlight, which moves between
-panes, and inactive panes dim their surfaces to 75% while their text stays bright.
-Window focus has no effect on pane fading. Terminal settings include smooth
-scrolling and resizing, copy on selection, and the Warp cursor shader. The
-experimental Quick Terminal replaces Ghostty's: it drops from the top of the
-display with the mouse at 80% width and 50% height, with its toolbar on hover.
+an always-visible top toolbar, and compact panes with headers on hover.
+Changes to pane borders and inactive pane dimming in Rex Settings survive
+config reloads. If an earlier setup saved custom values, reset them once to
+use Rex's defaults.
+
+Terminal settings include smooth scrolling and resizing, copy on selection,
+and the Warp cursor shader. The experimental Quick Terminal replaces Ghostty's
+and drops from the top of the display with the mouse at 80% width and 50%
+height, with its toolbar on hover.
 `rex/init.lua` binds ``Cmd-` `` to toggle it from any app.
 Auto appearance uses Merino Light and
 SubMonokai with both extended palettes enabled. On a new Mac, use **Import
