@@ -55,20 +55,9 @@ function run() {
   for (const [key, value] of Object.entries(settings)) {
     prefs.setObjectForKey($(value), "Workspace." + key);
   }
-  // Clear saved overrides so Rex supplies pane styling and the theme supplies selection colors.
-  for (const key of [
-    "showsActivePaneBorder",
-    "activePaneBorderColor",
-    "activePaneBorderOpacity",
-    "activePaneBorderTransition",
-    "inactivePaneFadeMode",
-    "inactivePaneSurfaceOpacity",
-    "usesStandardInactiveWindowPaneStyles",
-    "terminalSelectionForeground",
-    "terminalSelectionBackground",
-  ]) {
-    prefs.removeObjectForKey("Workspace." + key);
-  }
+  // Theme selection colors are represented by the absence of custom overrides.
+  prefs.removeObjectForKey("Workspace.terminalSelectionForeground");
+  prefs.removeObjectForKey("Workspace.terminalSelectionBackground");
   if (!prefs.synchronize) throw new Error("Could not save Rex preferences.");
   if (!settings.darkThemeID) {
     return "In Rex, use Import Theme File and select ~/dotfiles/submonokai/SubMonokai.ghostty.";

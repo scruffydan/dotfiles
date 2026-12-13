@@ -97,8 +97,11 @@ On macOS the installer, and every Rex config load, applies the
 missing faces of the bundled SauceCodePro Nerd Font Mono in
 `~/Library/Fonts`, and the preferences set the terminal font to that family at 16 pt.
 Quit and reopen Rex to pick up the settings. They include the Classic tinted interface,
-an always-visible top toolbar, and compact panes with headers on hover. Each
-config load restores Rex's default pane borders and inactive pane dimming.
+an always-visible top toolbar, and compact panes with headers on hover.
+Changes to pane borders and inactive pane dimming in Rex Settings survive
+config reloads. If an earlier setup saved custom values, reset them once to
+use Rex's defaults.
+
 Terminal settings include smooth scrolling and resizing, copy on selection,
 and the Warp cursor shader. The experimental Quick Terminal replaces Ghostty's
 and drops from the top of the display with the mouse at 80% width and 50%
