@@ -24,6 +24,10 @@ alias grep="grep --color=auto"
 # macOS flush DNS
 alias flushdns='sudo dscacheutil -flushcache;sudo killall -HUP mDNSResponder;echo "DNS flushed"'
 
+# Time Machine
+alias tm-logs="/usr/bin/log stream --style compact --info --predicate 'subsystem == \"com.apple.TimeMachine\" AND process == \"backupd\" AND category != \"LogLimits\"'"
+alias tm-errors="/usr/bin/log stream --style compact --predicate 'subsystem == \"com.apple.TimeMachine\" AND process == \"backupd\" AND messageType > 2'"
+
 # Display all installed brew packages and their dependencies
 brewdeps() {
   echo "$fg[cyan]== Formulas ==$fg[white]"
