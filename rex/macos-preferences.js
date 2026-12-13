@@ -13,15 +13,6 @@ function run() {
     paneDensity: "compact",
     showsPaneHeaders: false,
     paneHeaderVisibility: "onHover",
-    showsActivePaneBorder: true,
-    // Match tmux's active pane border: SubMonokai puts its yellow in ANSI green.
-    activePaneBorderColor: "green",
-    activePaneBorderOpacity: 1,
-    activePaneBorderTransition: "move",
-    inactivePaneFadeMode: "styling", // Surface in Rex Settings.
-    // Approximates tmux's dimmed inactive background (#1D1E19 against #272822).
-    inactivePaneSurfaceOpacity: 0.75,
-    usesStandardInactiveWindowPaneStyles: false,
     sidebarTextPointSize: 15,
     preservesWindowWidthOnSidebarToggle: true,
     sidebarSwipe: "swipe",
@@ -64,9 +55,20 @@ function run() {
   for (const [key, value] of Object.entries(settings)) {
     prefs.setObjectForKey($(value), "Workspace." + key);
   }
-  // Theme selection colors are represented by the absence of custom overrides.
-  prefs.removeObjectForKey("Workspace.terminalSelectionForeground");
-  prefs.removeObjectForKey("Workspace.terminalSelectionBackground");
+  // Clear saved overrides so Rex supplies pane styling and the theme supplies selection colors.
+  for (const key of [
+    "showsActivePaneBorder",
+    "activePaneBorderColor",
+    "activePaneBorderOpacity",
+    "activePaneBorderTransition",
+    "inactivePaneFadeMode",
+    "inactivePaneSurfaceOpacity",
+    "usesStandardInactiveWindowPaneStyles",
+    "terminalSelectionForeground",
+    "terminalSelectionBackground",
+  ]) {
+    prefs.removeObjectForKey("Workspace." + key);
+  }
   if (!prefs.synchronize) throw new Error("Could not save Rex preferences.");
   if (!settings.darkThemeID) {
     return "In Rex, use Import Theme File and select ~/dotfiles/submonokai/SubMonokai.ghostty.";
