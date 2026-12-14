@@ -7,7 +7,7 @@ function run() {
     // Classic with theme tint, following the system light/dark appearance.
     appearance: "system",
     interfaceStyle: "useTheme",
-    tabStyle: "horizontal",
+    // tabStyle is left out so the Ctrl-a Ctrl-q tab toggle survives reloads.
     sidebarPosition: "left",
     toolbarBehavior: "alwaysShow",
     paneDensity: "compact",
