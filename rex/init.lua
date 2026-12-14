@@ -82,7 +82,9 @@ bind("shift+a", "pane.view_activity")
 
 -- Replaces tmux's C-q display-menu with a short list of window-management
 -- actions. Rex's palette can't be filtered, so this is a separate picker; the
--- full palette stays on Cmd-Shift-P. Titles match Rex's own action titles.
+-- full palette stays on Cmd-Shift-P. Titles match Rex's own action titles,
+-- except the tab-style toggle: Rex calls it "Toggle Toolbar Layout", which
+-- doesn't say that it moves the tabs between the top and the left sidebar.
 local menu_items = {
   { id = "session.new", title = "New Session" },
   { id = "session.rename", title = "Rename Session" },
@@ -94,6 +96,7 @@ local menu_items = {
   { id = "client.tab.move.backward", title = "Move Tab Backward" },
   { id = "client.tab.move_to_next_session", title = "Move Tab to Next Session" },
   { id = "client.tab.move_to_previous_session", title = "Move Tab to Previous Session" },
+  { id = "client.tab_style.toggle", title = "Toggle Tabs Top/Left" },
   { id = "pane.move_to_new_tab", title = "Move Pane to New Tab" },
   { id = "pane.move_to_tab", title = "Move Pane to Tab…" },
   { id = "pane.close", title = "Close Pane" },
