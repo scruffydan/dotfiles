@@ -38,29 +38,58 @@ brewdeps() {
 
 # FreeBSD
 bsdup() {
-    # Update base system
-    echo "\e[1;32m[Updating Base System]:\e[0m"
-    sudo freebsd-update fetch
-    sudo freebsd-update install
+  if [[ $OSTYPE != freebsd* ]]; then
+    print -u2 "bsdup is for FreeBSD hosts."
+    return 1
+  fi
 
-    for d in /usr/local/bastille/releases/*; do
-        echo "\n\e[1;32m[Updating Base Jail $(basename "$d")]:\e[0m"
-        sudo bastille update "$(basename "$d")"
+  local base_package releases release failed=0
+  if [[ $(sysctl -n security.jail.jailed) != 0 ]]; then
+    print -u2 "Run bsdup on the host, not inside a jail."
+    return 1
+  fi
+  if ! base_package=$(sudo pkg which -q /usr/bin/uname) || [[ $base_package != FreeBSD-* ]]; then
+    print -u2 "bsdup requires a pkgbase host."
+    return 1
+  fi
+
+  print "[Updating FreeBSD host base]"
+  sudo pkg upgrade -r FreeBSD-base || return 1
+
+  # Thin jails share a base; patch each release once, not each jail.
+  if (( $+commands[bastille] )); then
+    releases=$(sudo bastille list releases) || return 1
+    for release in "${(@f)releases}"; do
+      [[ -n $release ]] || continue
+      print "[Updating Bastille release $release]"
+      sudo bastille update "$release" || failed=1
     done
-    echo ""
-
+  fi
+  return "$failed"
 }
 portup() {
-    echo "\e[1;32m[Updating Packages on Base System]:\e[0m"
-    sudo pkg upgrade -y
-    sudo pkg autoremove -y
+  if [[ $OSTYPE != freebsd* ]]; then
+    print -u2 "portup is for FreeBSD hosts."
+    return 1
+  fi
 
-    # Update ports in Jails
-    jls name | while IFS= read -r jail; do
-        echo "\n\e[1;32m[Updating Packages on $jail]:\e[0m"
-        sudo jexec "$jail" pkg upgrade -y
-        sudo jexec "$jail" pkg autoremove -y
-    done
+  local repos jails jail failed=0
+  local -a host_repos=(-r FreeBSD-ports)
+  repos=$(sudo pkg repositories -e -l) || return 1
+  if command grep -Fxq FreeBSD-ports-kmods <<< "$repos"; then
+    host_repos+=(-r FreeBSD-ports-kmods)
+  fi
+
+  print "[Updating host ports packages]"
+  sudo pkg upgrade "${host_repos[@]}" || return 1
+
+  jails=$(jls name) || return 1
+  for jail in "${(@f)jails}"; do
+    [[ -n $jail ]] || continue
+    print "[Updating ports packages in $jail]"
+    sudo jexec "$jail" pkg upgrade -r FreeBSD-ports || failed=1
+  done
+  return "$failed"
 }
 bsdaudit() {
     echo "\e[1;32m[Checking Packages on Base System]:\e[0m"
