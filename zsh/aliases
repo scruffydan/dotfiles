@@ -42,8 +42,15 @@ bsdup() {
     print -u2 "bsdup is for FreeBSD hosts."
     return 1
   fi
+  if (( $# > 1 )) || [[ ${1:-} != "" && $1 != --host-only ]]; then
+    print -u2 "Usage: bsdup [--host-only]"
+    return 1
+  fi
 
-  local base_package releases release failed=0
+  local base_package bastille_version comparison releases release failed=0
+  local -aU targets=()
+  local stable_version='^[0-9]+\.[0-9]+\.[0-9]+$'
+  local release_name='^([0-9]+\.[0-9]+-RELEASE)(-p[0-9]+)?$'
   if [[ $(sysctl -n security.jail.jailed) != 0 ]]; then
     print -u2 "Run bsdup on the host, not inside a jail."
     return 1
@@ -53,18 +60,35 @@ bsdup() {
     return 1
   fi
 
+  if [[ ${1:-} != --host-only ]] && (( $+commands[bastille] )); then
+    # Older Bastille rewrites osrelease on thin jails using other bases.
+    if ! bastille_version=$(sudo bastille -v) ||
+       ! [[ $bastille_version =~ $stable_version ]] ||
+       ! comparison=$(pkg version -t "$bastille_version" 1.5.0) ||
+       [[ $comparison != "=" && $comparison != ">" ]]; then
+      print -u2 "Jail base updates require Bastille 1.5.0 or newer. Use bsdup --host-only for the host."
+      return 1
+    fi
+    releases=$(sudo bastille list releases) || return 1
+    for release in "${(@f)releases}"; do
+      [[ -n $release ]] || continue
+      if [[ $release =~ $release_name ]]; then
+        targets+=("$match[1]")
+      else
+        print -u2 "Unexpected Bastille release: $release. Use bsdup --host-only for the host."
+        return 1
+      fi
+    done
+  fi
+
   print "[Updating FreeBSD host base]"
   sudo pkg upgrade -r FreeBSD-base || return 1
 
   # Thin jails share a base; patch each release once, not each jail.
-  if (( $+commands[bastille] )); then
-    releases=$(sudo bastille list releases) || return 1
-    for release in "${(@f)releases}"; do
-      [[ -n $release ]] || continue
-      print "[Updating Bastille release $release]"
-      sudo bastille update "$release" || failed=1
-    done
-  fi
+  for release in "${targets[@]}"; do
+    print "[Updating Bastille release $release]"
+    sudo bastille update "$release" || failed=1
+  done
   return "$failed"
 }
 portup() {
