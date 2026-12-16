@@ -9,6 +9,7 @@ A dark colour theme inspired by Sublime Text's Monokai, adapted for terminals, w
 | Application | Theme file |
 | --- | --- |
 | [T3-Code](#t3-code) | [SubMonokai-T3-Code.json](SubMonokai-T3-Code.json) |
+| [Neovim and Lualine](#neovim-and-lualine) | [submonokai-nvim/](submonokai-nvim/) |
 | [Ghostty](#ghostty) | [SubMonokai.ghostty](SubMonokai.ghostty) |
 | [Rex](#rex) | [SubMonokai.ghostty](SubMonokai.ghostty) |
 | [tmux](#tmux) | [SubMonokai.tmux.conf](SubMonokai.tmux.conf) |
@@ -18,7 +19,7 @@ A dark colour theme inspired by Sublime Text's Monokai, adapted for terminals, w
 | [Ulysses](#ulysses) | [SubMonokai.ultheme](SubMonokai.ultheme) |
 | [TaskPaper](#taskpaper) | [Submonokai-Taskpaper.less](Submonokai-Taskpaper.less) |
 
-Open the file for your app and use GitHub's **Download raw file** button to save it. You can also download the whole repository with **Code → Download ZIP**.
+For single-file themes, open the file for your app and use GitHub's **Download raw file** button to save it. You can also download the whole repository with **Code → Download ZIP**.
 
 ## Installation
 
@@ -36,6 +37,19 @@ This export is for desktop and web. The native iOS app currently supports only
 built-in themes.
 
 See the [T3-Code appearance guide](https://github.com/pingdotgg/t3code/blob/main/docs/user/appearance.md) for more theme settings.
+
+### Neovim and Lualine
+
+Install [scruffydan/submonokai-nvim](https://github.com/scruffydan/submonokai-nvim)
+with your plugin manager, or add the [bundled plugin directory](submonokai-nvim/)
+to Neovim's `runtimepath`. Requires Neovim 0.8 or newer.
+
+```lua
+vim.cmd.colorscheme("submonokai")
+```
+
+For Lualine, set `options.theme` to `"submonokai"`. See the
+[plugin README](submonokai-nvim/README.md) for installation and configuration examples.
 
 ### Ghostty
 
@@ -181,3 +195,11 @@ See the [SauceCodePro notes](Fonts/SauceCodePro/README.md), its [font licence](F
 ## Contributing
 
 New app ports and fixes are welcome. Use the [shared palette](SubMonokai%20Colors.md), name the theme for its target app when the format is ambiguous, and include installation steps in your pull request. For compatibility fixes, include the app version you tested.
+
+### Updating the Neovim mirror
+
+Make Neovim and Lualine changes in [submonokai-nvim](https://github.com/scruffydan/submonokai-nvim).
+The [sync workflow](.github/workflows/submonokai-nvim.yml) refreshes the read-only
+`submonokai-nvim/` directory from the plugin's default branch hourly at minute 13.
+Each sync replaces any edits made directly in that directory. To refresh it
+sooner, use **Actions → Sync Neovim theme → Run workflow**.

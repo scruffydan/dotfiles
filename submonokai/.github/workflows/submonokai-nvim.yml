@@ -1,0 +1,35 @@
+name: Sync Neovim theme
+
+on:
+  schedule:
+    - cron: "13 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: github.repository == 'scruffydan/submonokai' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: sync-submonokai-nvim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Import the upstream default branch
+        run: |
+          prefix=submonokai-nvim
+          upstream=https://github.com/scruffydan/submonokai-nvim.git
+          git fetch --no-tags "$upstream" HEAD
+          revision=$(git rev-parse FETCH_HEAD)
+          tree=$(git rev-parse "$revision^{tree}")
+          if [ "$(git rev-parse --verify -q "HEAD:$prefix")" = "$tree" ]; then
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -qr --ignore-unmatch -- "$prefix"
+          git read-tree -u --prefix="$prefix/" "$revision"
+          git commit -m "Sync $prefix from $revision"
+          test "$(git rev-parse "HEAD:$prefix")" = "$tree"
+          git push origin HEAD:refs/heads/master
