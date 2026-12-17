@@ -36,31 +36,30 @@ brewdeps() {
   done
 }
 
-# FreeBSD
+# FreeBSD pkgbase hosts with Bastille 1.5.0+.
 bsdup() {
-    # Update base system
-    echo "\e[1;32m[Updating Base System]:\e[0m"
-    sudo freebsd-update fetch
-    sudo freebsd-update install
-
-    for d in /usr/local/bastille/releases/*; do
-        echo "\n\e[1;32m[Updating Base Jail $(basename "$d")]:\e[0m"
-        sudo bastille update "$(basename "$d")"
-    done
-    echo ""
-
+  [[ $OSTYPE == freebsd* && $(sysctl -n security.jail.jailed) == 0 ]] || return 1
+  (( $# == 0 )) || { print -u2 'Usage: bsdup (updates both host and jail bases)'; return 1; }
+  local releases release
+  releases=$(sudo bastille list releases) || return 1
+  sudo pkg upgrade -r FreeBSD-base || return 1
+  for release in ${(f)releases}; do
+    sudo bastille update "$release" || return 1
+  done
 }
 portup() {
-    echo "\e[1;32m[Updating Packages on Base System]:\e[0m"
-    sudo pkg upgrade -y
-    sudo pkg autoremove -y
-
-    # Update ports in Jails
-    jls name | while IFS= read -r jail; do
-        echo "\n\e[1;32m[Updating Packages on $jail]:\e[0m"
-        sudo jexec "$jail" pkg upgrade -y
-        sudo jexec "$jail" pkg autoremove -y
-    done
+  [[ $OSTYPE == freebsd* ]] || return 1
+  local repos jails jail
+  local -a host_repos=(-r FreeBSD-ports)
+  repos=$(sudo pkg repositories -e -l) || return 1
+  if command grep -Fxq FreeBSD-ports-kmods <<< "$repos"; then
+    host_repos+=(-r FreeBSD-ports-kmods)
+  fi
+  sudo pkg upgrade "${host_repos[@]}" || return 1
+  jails=$(jls name) || return 1
+  for jail in ${(f)jails}; do
+    sudo jexec "$jail" pkg upgrade -r FreeBSD-ports || return 1
+  done
 }
 bsdaudit() {
     echo "\e[1;32m[Checking Packages on Base System]:\e[0m"
