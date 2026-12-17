@@ -102,8 +102,9 @@ Changes to pane borders and inactive pane dimming in Rex Settings survive
 config reloads. If an earlier setup saved custom values, reset them once to
 use Rex's defaults.
 
-Terminal settings include smooth scrolling and resizing, copy on selection,
-and the Warp cursor shader. The experimental Quick Terminal replaces Ghostty's
+Terminal settings include smooth scrolling and resizing, plus copy on selection.
+The cursor has rounded corners, smooth movement, and the Warp shader.
+The experimental Quick Terminal replaces Ghostty's
 and drops from the top of the display with the mouse at 80% width and 50%
 height, with its toolbar on hover.
 `rex/init.lua` binds ``Cmd-` `` to toggle it from any app.
