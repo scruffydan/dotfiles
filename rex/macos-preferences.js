@@ -30,6 +30,8 @@ function run() {
     terminalCopyOnSelect: true,
     terminalCopyAnimation: true,
     terminalSelectionRoundedCorners: true,
+    terminalCursorRounded: true,
+    terminalSmoothCursorMovement: true,
     cursorShadersEnabled: true,
     cursorShader: "warp",
     // Experimental; drop this once Quick Terminal leaves Experimental Features.
