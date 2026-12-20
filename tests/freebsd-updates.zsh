@@ -22,8 +22,11 @@ sudo() {
 
 typeset -a calls enabled
 fail_on=''
-mock_origins=superlogical/rex
+mock_origins=$'ports-mgmt/pkg\nsuperlogical/rex\nshells/zsh'
 enabled=(FreeBSD-ports FreeBSD-ports-kmods FreeBSD-base rex custom-host)
+if portup jail1 2>/dev/null; then fail 'Accepted a jail argument'; fi
+(( $#calls == 0 )) || fail 'Started an upgrade despite an unexpected argument'
+
 portup
 [[ $calls[1] == 'pkg upgrade -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex -r custom-host' ]] ||
   fail "Unexpected host repositories: $calls[1]"
@@ -35,7 +38,7 @@ portup
   fail 'Expected cleanup after each successful upgrade'
 
 calls=()
-enabled=(FreeBSD-ports FreeBSD-base)
+enabled=(FreeBSD-ports FreeBSD-base custom-rex)
 if portup 2>/dev/null; then fail 'Accepted missing Rex repository'; fi
 (( $#calls == 0 )) || fail 'Attempted an upgrade without the Rex repository'
 
@@ -43,7 +46,7 @@ mock_origins=error
 if portup 2>/dev/null; then fail 'Ignored a failed package lookup'; fi
 (( $#calls == 0 )) || fail 'Ran an upgrade after a failed package lookup'
 
-mock_origins=ports-mgmt/pkg
+mock_origins=$'ports-mgmt/pkg\nsysutils/rex'
 enabled=(FreeBSD-base)
 if portup 2>/dev/null; then fail 'Accepted a base-only repository list'; fi
 (( $#calls == 0 )) || fail 'Attempted an unrestricted upgrade'

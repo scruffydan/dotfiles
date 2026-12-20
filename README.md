@@ -983,7 +983,8 @@ and pkgbase thin jails. Use them for routine patches within a release.
   FreeBSD ports has a different package with the same name. After each
   successful upgrade, `portup` runs `pkg autoremove -y` on that system.
 
-Both commands stop on the first failure. Handle snapshots and reboots separately.
+Both commands take no arguments and stop on the first failure. Handle
+snapshots and reboots separately.
 
 ## Time Machine logs (macOS)
 
