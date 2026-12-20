@@ -7,6 +7,13 @@ fail() { print -u2 -- "$1"; exit 1; }
 sysctl() { print 0; }
 jls() { print -l jail1 jail2; }
 sudo() {
+  if [[ $1 == env ]]; then
+    shift
+    while [[ $1 == *=* ]]; do
+      update_env+=("$1")
+      shift
+    done
+  fi
   case "$*" in
     'pkg repositories -e -l') print -l -- "${enabled[@]}" ;;
     'jexec jail1 pkg repositories -e -l') print -l FreeBSD-base FreeBSD-ports ;;
@@ -16,11 +23,13 @@ sudo() {
       print -r -- "$mock_origins" ;;
     'jexec jail1 pkg query -a %o'|'jexec jail2 pkg query -a %o') print ports-mgmt/pkg ;;
     'bastille list releases') print -l 15.1-RELEASE 15.2-RELEASE ;;
+    'pkg -o ABI_FILE=/usr/local/bastille/releases/15.1-RELEASE/usr/bin/uname config OSVERSION') print 1501000 ;;
+    'pkg -o ABI_FILE=/usr/local/bastille/releases/15.2-RELEASE/usr/bin/uname config OSVERSION') print "$mock_osversion" ;;
     *) calls+=("$*"); [[ "$*" != "$fail_on" ]] ;;
   esac
 }
 
-typeset -a calls enabled
+typeset -a calls enabled update_env
 fail_on=''
 mock_origins=$'ports-mgmt/pkg\nsuperlogical/rex\nshells/zsh'
 enabled=(FreeBSD-ports FreeBSD-ports-kmods FreeBSD-base rex custom-host)
@@ -62,7 +71,25 @@ if portup; then fail 'Ignored jail upgrade failure'; fi
 [[ $#calls == 3 && $calls[3] == "$fail_on" ]] || fail 'Ran cleanup after a failed jail upgrade'
 
 calls=()
+mock_osversion=1502000
 fail_on='bastille update 15.1-RELEASE'
 if bsdup; then fail 'Ignored release update failure'; fi
 [[ $#calls == 2 && $calls[1] == 'pkg upgrade -r FreeBSD-base' &&
    $calls[2] == "$fail_on" ]] || fail 'Expected base updates to stop at the first failure'
+
+calls=()
+update_env=()
+fail_on=''
+bsdup
+[[ $#calls == 3 && $calls[3] == 'bastille update 15.2-RELEASE' &&
+   $update_env[1] == OSVERSION=1501000 && $update_env[4] == OSVERSION=1502000 ]] ||
+  fail 'Expected each shared release to use its own OSVERSION'
+certs=/usr/local/bastille/releases/15.2-RELEASE/usr/share/certs
+[[ $update_env[5] == "TRUSTPATH=$certs/trusted:usr/local/share/certs/trusted:usr/local/share/certs" &&
+   $update_env[6] == "UNTRUSTPATH=$certs/untrusted:usr/local/share/certs/untrusted" ]] ||
+  fail 'Expected the shared release and jail-local certificate directories'
+
+calls=()
+mock_osversion=''
+if bsdup 2>/dev/null; then fail 'Accepted an empty OSVERSION'; fi
+(( $#calls == 2 )) || fail 'Attempted a release update without its OSVERSION'

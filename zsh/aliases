@@ -40,13 +40,26 @@ brewdeps() {
 bsdup() {
   [[ $(sysctl -n security.jail.jailed) == 0 ]] || return 1
   (( $# == 0 )) || { print -u2 'Usage: bsdup (updates both host and jail bases)'; return 1; }
-  local releases release
+  local releases release base certs osversion
   releases=$(sudo bastille list releases) || return 1
   echo "\e[1;32m[Updating Base System]:\e[0m"
   sudo pkg upgrade -r FreeBSD-base || return 1
   for release in ${(f)releases}; do
     echo "\n\e[1;32m[Updating Base Jail $release]:\e[0m"
-    sudo bastille update "$release" || return 1
+    base="/usr/local/bastille/releases/$release"
+    certs="$base/usr/share/certs"
+    osversion=$(sudo pkg -o ABI_FILE="$base/usr/bin/uname" config OSVERSION) || return 1
+    if [[ $osversion != <1-> ]]; then
+      print -u2 "bsdup: Invalid OSVERSION for $release."
+      return 1
+    fi
+
+    # pkg --rootdir runs the caroot hook from each target root. The thin jail's
+    # /usr/share symlink only resolves inside the jail, so use the release copy.
+    sudo env OSVERSION="$osversion" \
+      TRUSTPATH="$certs/trusted:usr/local/share/certs/trusted:usr/local/share/certs" \
+      UNTRUSTPATH="$certs/untrusted:usr/local/share/certs/untrusted" \
+      bastille update "$release" || return 1
   done
 }
 # Run pkg on the host or through jexec, using that system's own repositories.
