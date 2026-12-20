@@ -971,6 +971,22 @@ the Git section blank and fills it in when the current check finishes.
 The full [zsh-async v1.8.6 source snapshot](https://github.com/mafredri/zsh-async/tree/v1.8.6)
 is bundled alongside syntax highlighting.
 
+## FreeBSD updates
+
+Run these Zsh functions on a pkgbase host with Bastille 1.5.0 or newer
+and pkgbase thin jails. Use them for routine patches within a release.
+
+- `bsdup` updates the host base from `FreeBSD-base`, then runs
+  `bastille update` for each shared release.
+- `portup` updates the host and then each running jail using that system's
+  enabled repositories except `FreeBSD-base`. It stops if none remain or
+  if the Rex multiplexer is installed without its `rex` repository enabled.
+  FreeBSD ports has a different package with the same name. After each
+  successful upgrade, `portup` runs `pkg autoremove -y` on that system.
+
+Both commands take no arguments and stop on the first failure. Handle
+snapshots and reboots separately.
+
 ## Time Machine logs (macOS)
 
 Run `tm-logs` to stream `backupd` messages, including info, without the repetitive
