@@ -2,7 +2,6 @@
 # Run with zsh -f tests/freebsd-updates.zsh. Never run real upgrades.
 setopt err_exit no_unset
 source "${0:A:h:h}/zsh/aliases"
-OSTYPE=freebsd15.2
 
 fail() { print -u2 -- "$1"; exit 1; }
 sysctl() { print 0; }
