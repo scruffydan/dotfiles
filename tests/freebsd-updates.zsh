@@ -5,7 +5,6 @@ source "${0:A:h:h}/zsh/aliases"
 
 fail() { print -u2 -- "$1"; exit 1; }
 sysctl() { print 0; }
-sysrc() { print /test/releases; }
 jls() { print -l jail1 jail2; }
 sudo() {
   if [[ $1 == env ]]; then
@@ -24,8 +23,8 @@ sudo() {
       print -r -- "$mock_origins" ;;
     'jexec jail1 pkg query -a %o'|'jexec jail2 pkg query -a %o') print ports-mgmt/pkg ;;
     'bastille list releases') print -l 15.1-RELEASE 15.2-RELEASE ;;
-    'pkg -o ABI_FILE=/test/releases/15.1-RELEASE/usr/bin/uname config OSVERSION') print 1501000 ;;
-    'pkg -o ABI_FILE=/test/releases/15.2-RELEASE/usr/bin/uname config OSVERSION') print "$mock_osversion" ;;
+    'pkg -o ABI_FILE=/usr/local/bastille/releases/15.1-RELEASE/usr/bin/uname config OSVERSION') print 1501000 ;;
+    'pkg -o ABI_FILE=/usr/local/bastille/releases/15.2-RELEASE/usr/bin/uname config OSVERSION') print "$mock_osversion" ;;
     *) calls+=("$*"); [[ "$*" != "$fail_on" ]] ;;
   esac
 }
@@ -85,7 +84,7 @@ bsdup
 [[ $#calls == 3 && $calls[3] == 'bastille update 15.2-RELEASE' &&
    $update_env[1] == OSVERSION=1501000 && $update_env[4] == OSVERSION=1502000 ]] ||
   fail 'Expected each shared release to use its own OSVERSION'
-certs=/test/releases/15.2-RELEASE/usr/share/certs
+certs=/usr/local/bastille/releases/15.2-RELEASE/usr/share/certs
 [[ $update_env[5] == "TRUSTPATH=$certs/trusted:usr/local/share/certs/trusted:usr/local/share/certs" &&
    $update_env[6] == "UNTRUSTPATH=$certs/untrusted:usr/local/share/certs/untrusted" ]] ||
   fail 'Expected the shared release and jail-local certificate directories'
