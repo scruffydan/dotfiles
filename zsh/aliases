@@ -55,10 +55,19 @@ portup() {
   if command grep -Fxq FreeBSD-ports-kmods <<< "$repos"; then
     host_repos+=(-r FreeBSD-ports-kmods)
   fi
+  # FreeBSD-ports also has a package named rex, an unrelated remote execution tool.
+  if command grep -Fxq rex <<< "$repos"; then
+    host_repos+=(-r rex)
+  elif pkg info -e superlogical/rex; then
+    print -u2 'portup: Enable the rex repository before upgrading the Rex multiplexer.'
+    return 1
+  fi
   sudo pkg upgrade "${host_repos[@]}" || return 1
+  sudo pkg autoremove -y || return 1
   jails=$(jls name) || return 1
   for jail in ${(f)jails}; do
     sudo jexec "$jail" pkg upgrade -r FreeBSD-ports || return 1
+    sudo jexec "$jail" pkg autoremove -y || return 1
   done
 }
 bsdaudit() {
