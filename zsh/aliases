@@ -51,24 +51,31 @@ bsdup() {
 }
 # Run pkg on the host or through jexec, using that system's own repositories.
 _portup_packages() {
-  local repo
-  local -a pkg_cmd=(sudo "$@" pkg) repo_args=() repos origins
-  repos=(${(f)"$("${pkg_cmd[@]}" repositories -e -l)"}) || return 1
-  for repo in "${repos[@]}"; do
-    [[ $repo == FreeBSD-base ]] || repo_args+=(-r "$repo")
+  local repos repo origins origin has_rex=no
+  local -a pkg_cmd=(sudo "$@" pkg) repo_args=()
+
+  repos=$("${pkg_cmd[@]}" repositories -e -l) || return 1
+  for repo in ${(f)repos}; do
+    [[ $repo == FreeBSD-base ]] && continue
+    [[ $repo == rex ]] && has_rex=yes
+    repo_args+=(-r "$repo")
   done
+
   if (( ! ${#repo_args} )); then
     print -u2 'portup: No enabled repositories other than FreeBSD-base.'
     return 1
   fi
+
   # FreeBSD-ports also has a package named rex, an unrelated remote execution tool.
-  if (( ! ${repos[(Ie)rex]} )); then
-    origins=(${(f)"$("${pkg_cmd[@]}" query -a '%o')"}) || return 1
-    if (( ${origins[(Ie)superlogical/rex]} )); then
+  if [[ $has_rex == no ]]; then
+    origins=$("${pkg_cmd[@]}" query -a '%o') || return 1
+    for origin in ${(f)origins}; do
+      [[ $origin == superlogical/rex ]] || continue
       print -u2 'portup: Enable the rex repository before upgrading the Rex multiplexer.'
       return 1
-    fi
+    done
   fi
+
   "${pkg_cmd[@]}" upgrade "${repo_args[@]}" || return 1
   "${pkg_cmd[@]}" autoremove -y
 }
