@@ -37,6 +37,45 @@ brewdeps() {
 }
 
 # FreeBSD pkgbase hosts with Bastille 1.5.0+.
+# Only skip Bastille when pkg and every attached thin jail agree.
+_bsdup_current() {
+  local base="$1" version="${1:t}" plan installed actual osrelease configured
+  local jails jail dir source_dir found=no
+  [[ $version == <->.<->-RELEASE ]] || return 1
+  version="${version%-RELEASE}"
+  local repo="FreeBSD-base-release-${version#*.}"
+  local -a probe=(sudo pkg --rootdir "$base" --repo-conf-dir /usr/local/share/bastille/pkgbase
+    -o ABI_FILE="$base/usr/bin/uname" -o IGNORE_OSVERSION=yes
+    -o VERSION_MAJOR="${version%.*}" -o VERSION_MINOR="${version#*.}"
+    -o FINGERPRINTS="$base/usr/share/keys/pkgbase-${version%.*}")
+
+  "${probe[@]}" update -q -r "$repo" || return 1
+  plan=$("${probe[@]}" upgrade -nU -r "$repo") || return 1
+  [[ ${plan##*$'\n'} == 'Your packages are up to date.' ]] || return 1
+
+  # Load file and dependency records for pkg's checksum. Compare versions too.
+  local -a inventory=(-o ABI_FILE="$base/usr/bin/uname" query -e '%o ~ "base/*"'
+    '%n %o %v %q %#F %#d %#O %#B %#b %#U %#G %#y %#Y %X')
+  installed=$(sudo pkg --rootdir "$base" "${inventory[@]}") || return 1
+  osrelease=$(sudo awk -F'"' '$1 == "USERLAND_VERSION=" {print $2}' "$base/bin/freebsd-version") || return 1
+  [[ -n $installed && -n $osrelease ]] || return 1
+
+  # Include stopped jails, whose shared base isn't mounted.
+  jails=$(sudo bastille list jails) || return 1
+  for jail in ${(f)jails}; do
+    dir="/usr/local/bastille/jails/$jail"
+    source_dir=$(sudo awk -v target="$dir/root/.bastille" '$2 == target {print $1}' "$dir/fstab") || return 1
+    [[ $source_dir == "$base" ]] || continue
+    found=yes
+    configured=$(sudo bastille config "$jail" get osrelease) || return 1
+    [[ $configured == "$osrelease" ]] || return 1
+    sudo test -s "$dir/root/etc/ssl/cert.pem" || return 1
+    actual=$(sudo pkg --rootdir "$dir/root" "${inventory[@]}") || return 1
+    [[ $actual == "$installed" ]] || return 1
+  done
+  [[ $found == yes ]]
+}
+
 bsdup() {
   [[ $(sysctl -n security.jail.jailed) == 0 ]] || return 1
   (( $# == 0 )) || { print -u2 'Usage: bsdup (updates both host and jail bases)'; return 1; }
@@ -52,6 +91,10 @@ bsdup() {
     if [[ $osversion != <1-> ]]; then
       print -u2 "bsdup: Invalid OSVERSION for $release."
       return 1
+    fi
+    if _bsdup_current "$base"; then
+      print "$release and its thin jails are up to date."
+      continue
     fi
 
     # pkg --rootdir runs the caroot hook from each target root. The thin jail's

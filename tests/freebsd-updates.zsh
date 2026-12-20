@@ -22,7 +22,30 @@ sudo() {
       [[ $mock_origins != error ]] || return 1
       print -r -- "$mock_origins" ;;
     'jexec jail1 pkg query -a %o'|'jexec jail2 pkg query -a %o') print ports-mgmt/pkg ;;
-    'bastille list releases') print -l 15.1-RELEASE 15.2-RELEASE ;;
+    'bastille list releases') print -l -- "${mock_releases[@]}" ;;
+    'bastille list jails') print -l jail1 stopped unrelated ;;
+    'pkg --rootdir '*' update -q -r FreeBSD-base-release-'*)
+      [[ $scenario != refresh_error ]] ;;
+    'pkg --rootdir '*' upgrade -nU -r FreeBSD-base-release-'*)
+      [[ $scenario != unknown_plan ]] || return 0
+      if [[ $scenario == pending ]]; then
+        print 'The following 1 package(s) will be affected'
+      else
+        print -l 'Checking integrity... done' 'Your packages are up to date.'
+        [[ $scenario != probe_error ]]
+      fi ;;
+    'awk '*'bin/freebsd-version') print 15.2-RELEASE ;;
+    'awk '*'unrelated/fstab') print /usr/local/bastille/releases/14.4-RELEASE ;;
+    'awk '*'fstab') print /usr/local/bastille/releases/15.2-RELEASE ;;
+    'bastille config stopped get osrelease') print "$jail_version" ;;
+    'bastille config jail1 get osrelease') print 15.2-RELEASE ;;
+    'test -s '*/etc/ssl/cert.pem) [[ $scenario != empty_bundle ]] ;;
+    'pkg --rootdir '*' query -e '*)
+      case "$3" in
+        */stopped/root) print -r -- "$stopped_packages"; [[ $scenario != query_error ]] ;;
+        */unrelated/root) fail 'Queried a jail attached to a different release' ;;
+        *) print -r -- "$base_packages" ;;
+      esac ;;
     'pkg -o ABI_FILE=/usr/local/bastille/releases/15.1-RELEASE/usr/bin/uname config OSVERSION') print 1501000 ;;
     'pkg -o ABI_FILE=/usr/local/bastille/releases/15.2-RELEASE/usr/bin/uname config OSVERSION') print "$mock_osversion" ;;
     *) calls+=("$*"); [[ "$*" != "$fail_on" ]] ;;
@@ -71,6 +94,8 @@ if portup; then fail 'Ignored jail upgrade failure'; fi
 [[ $#calls == 3 && $calls[3] == "$fail_on" ]] || fail 'Ran cleanup after a failed jail upgrade'
 
 calls=()
+mock_releases=(15.1-RELEASE 15.2-RELEASE)
+scenario=pending
 mock_osversion=1502000
 fail_on='bastille update 15.1-RELEASE'
 if bsdup; then fail 'Ignored release update failure'; fi
@@ -93,3 +118,24 @@ calls=()
 mock_osversion=''
 if bsdup 2>/dev/null; then fail 'Accepted an empty OSVERSION'; fi
 (( $#calls == 2 )) || fail 'Attempted a release update without its OSVERSION'
+
+mock_releases=(15.2-RELEASE)
+mock_osversion=1502000
+base_packages=$'FreeBSD-caroot base/FreeBSD-caroot 15.2 abc\nFreeBSD-runtime base/FreeBSD-runtime 15.2 def'
+for scenario in current pending refresh_error probe_error unknown_plan query_error \
+    missing_package changed_checksum stale_release empty_bundle; do
+  calls=()
+  jail_version=15.2-RELEASE
+  stopped_packages=$base_packages
+  [[ $scenario == missing_package ]] && stopped_packages=${base_packages%%$'\n'*}
+  [[ $scenario == changed_checksum ]] && stopped_packages=${base_packages/def/xyz}
+  [[ $scenario == stale_release ]] && jail_version=15.1-RELEASE
+  bsdup
+  if [[ $scenario == current ]]; then
+    [[ $#calls == 1 && $calls[1] == 'pkg upgrade -r FreeBSD-base' ]] ||
+      fail 'Rebuilt already synchronized jails'
+  else
+    [[ $#calls == 2 && $calls[2] == 'bastille update 15.2-RELEASE' ]] ||
+      fail "Skipped Bastille for $scenario"
+  fi
+done

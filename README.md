@@ -976,9 +976,15 @@ is bundled alongside syntax highlighting.
 Run these Zsh functions on a pkgbase host with Bastille 1.5.0 or newer
 and pkgbase thin jails. Use them for routine patches within a release.
 
-- `bsdup` updates the host base from `FreeBSD-base`, then runs
-  `bastille update` for each shared release. It assumes Bastille's default
-  directory, `/usr/local/bastille/releases`, and reads each release's
+- `bsdup` updates the host base from `FreeBSD-base`, then checks each
+  shared release under `/usr/local/bastille/releases`. For a numbered
+  `-RELEASE`, it refreshes the base catalogue and runs a dry upgrade check.
+  It skips `bastille update` only when pkg reports no updates and every
+  attached thin jail (including stopped jails) has matching base package
+  records, the expected `osrelease` and a nonempty CA bundle. Pending
+  changes, mismatches or inconclusive checks use the normal Bastille update.
+
+  For that update, `bsdup` reads each release's
   `OSVERSION` from its `uname` binary. When pkg re-registers
   `FreeBSD-caroot`, the certificate rebuild uses the shared release's
   trusted and distrusted certificates plus each jail's local certificates.
