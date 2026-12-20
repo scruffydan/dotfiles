@@ -6,10 +6,15 @@ source "${0:A:h:h}/zsh/aliases"
 fail() { print -u2 -- "$1"; exit 1; }
 sysctl() { print 0; }
 jls() { print -l jail1 jail2; }
-pkg() { [[ "$*" == 'info -e superlogical/rex' && $rex_installed == yes ]]; }
 sudo() {
   case "$*" in
     'pkg repositories -e -l') print -l -- "${enabled[@]}" ;;
+    'jexec jail1 pkg repositories -e -l') print -l FreeBSD-base FreeBSD-ports ;;
+    'jexec jail2 pkg repositories -e -l') print -l FreeBSD-ports custom-jail ;;
+    'pkg query -a %o')
+      [[ $mock_origins != error ]] || return 1
+      print -r -- "$mock_origins" ;;
+    'jexec jail1 pkg query -a %o'|'jexec jail2 pkg query -a %o') print ports-mgmt/pkg ;;
     'bastille list releases') print -l 15.1-RELEASE 15.2-RELEASE ;;
     *) calls+=("$*"); [[ "$*" != "$fail_on" ]] ;;
   esac
@@ -17,15 +22,15 @@ sudo() {
 
 typeset -a calls enabled
 fail_on=''
-rex_installed=yes
-enabled=(FreeBSD-ports FreeBSD-ports-kmods FreeBSD-base rex)
+mock_origins=superlogical/rex
+enabled=(FreeBSD-ports FreeBSD-ports-kmods FreeBSD-base rex custom-host)
 portup
-[[ $calls[1] == 'pkg upgrade -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex' ]] ||
+[[ $calls[1] == 'pkg upgrade -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex -r custom-host' ]] ||
   fail "Unexpected host repositories: $calls[1]"
 [[ $calls[2] == 'pkg autoremove -y' &&
    $calls[3] == 'jexec jail1 pkg upgrade -r FreeBSD-ports' &&
    $calls[4] == 'jexec jail1 pkg autoremove -y' &&
-   $calls[5] == 'jexec jail2 pkg upgrade -r FreeBSD-ports' &&
+   $calls[5] == 'jexec jail2 pkg upgrade -r FreeBSD-ports -r custom-jail' &&
    $calls[6] == 'jexec jail2 pkg autoremove -y' ]] ||
   fail 'Expected cleanup after each successful upgrade'
 
@@ -34,7 +39,16 @@ enabled=(FreeBSD-ports FreeBSD-base)
 if portup 2>/dev/null; then fail 'Accepted missing Rex repository'; fi
 (( $#calls == 0 )) || fail 'Attempted an upgrade without the Rex repository'
 
-rex_installed=no
+mock_origins=error
+if portup 2>/dev/null; then fail 'Ignored a failed package lookup'; fi
+(( $#calls == 0 )) || fail 'Ran an upgrade after a failed package lookup'
+
+mock_origins=ports-mgmt/pkg
+enabled=(FreeBSD-base)
+if portup 2>/dev/null; then fail 'Accepted a base-only repository list'; fi
+(( $#calls == 0 )) || fail 'Attempted an unrestricted upgrade'
+
+enabled=(FreeBSD-ports FreeBSD-base)
 fail_on='pkg upgrade -r FreeBSD-ports'
 if portup; then fail 'Ignored host upgrade failure'; fi
 [[ $#calls == 1 && $calls[1] == "$fail_on" ]] || fail 'Expected only the host ports attempt'

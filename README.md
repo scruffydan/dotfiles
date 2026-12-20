@@ -977,12 +977,11 @@ and pkgbase thin jails. Use them for routine patches within a release.
 
 - `bsdup` updates the host base from `FreeBSD-base`, then runs
   `bastille update` for each shared release.
-- `portup` updates host applications and then the ports in each running jail.
-  After each successful upgrade it runs `pkg autoremove -y` on that system
-  to remove orphaned dependencies without prompting. The host also uses
-  `FreeBSD-ports-kmods` and `rex` when enabled. Keep the Rex repository
-  enabled if you use the multiplexer. The FreeBSD ports collection has
-  a different package with the same name.
+- `portup` updates the host and then each running jail using that system's
+  enabled repositories except `FreeBSD-base`. It stops if none remain or
+  if the Rex multiplexer is installed without its `rex` repository enabled.
+  FreeBSD ports has a different package with the same name. After each
+  successful upgrade, `portup` runs `pkg autoremove -y` on that system.
 
 Both commands stop on the first failure. Handle snapshots and reboots separately.
 
