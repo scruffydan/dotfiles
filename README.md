@@ -142,13 +142,18 @@ without the prefix. Press `Esc` to leave the mode.
 Move between Neovim splits with `Ctrl-w h/j/k/l` and return to the previous
 split with `Ctrl-w p`. Sidekick opens its CLI in a Neovim terminal.
 
-The first session on an empty Rex server becomes `main`, even if you create
-it with an explicit name such as `rex new work`. It keeps its shell and tabs.
-Rex exposes the resulting label without saying who chose it. To explicitly
-name the first session, rename it once it opens (`Ctrl-a .`). Opening later
-sessions preserves that choice and their names. If Rex restores an existing `main`, it
-moves that session first. A local `rex do --all` process watches for new
-sessions while the server runs.
+The first session on an empty Rex server becomes `main-<hostname>`, using
+the short hostname (for example, `main-studio` on `studio.local`). If the
+hostname is unavailable, the name defaults to `main`. Rex can't distinguish
+a generated name from one you pass to `rex new work`. To choose another name,
+rename the first session after it opens (`Ctrl-a .`). Opening later sessions
+preserves that choice and their names.
+
+A local `rex do --all` process watches for new sessions while the server runs.
+On startup it moves `main-<hostname>` to the front if it exists. Otherwise,
+it gives that name to the first session.
+To apply this to a running server, choose **Put this host's main session first**
+from the command palette (`Cmd-Shift-P`).
 
 ### Remote tmux from Rex
 
