@@ -1,84 +1,59 @@
 # Personal Dotfiles
 
-This is my personal dotfiles repository. These configurations are tailored specifically to my workflow and preferences.
+My personal setup for macOS, Linux and FreeBSD. Settings can change without
+notice. Review them before use, especially [Git](git/gitconfig).
 
-## ⚠️ Warning
+[FreeBSD updates](#freebsd-updates) · [Rex](#rex-setup) · [tmux keys](#tmux-keybindings) · [Neovim keys](#neovim-keymaps) · [Zsh keys](#zsh-keybindings)
 
-**Breaking changes may occur at any time without notice.** This repository is maintained for my personal needs, and I make changes whenever they suit my workflow.
+## Setup
 
-These dotfiles are designed for my personal use and are unlikely to be useful to anyone else. They contain configurations specific to my machine, workflow, and preferences.
+Clone this repository to `~/dotfiles` and run only the installers you need
+from that directory. The following scripts append to your config files,
+so run each once.
 
-### If You Still Want to Use This
+- `./git-install.sh` includes [Git settings](git/gitconfig) in `~/.gitconfig`.
+- `./zsh-install.sh` updates `~/.zshenv` and `~/.zshrc`, then starts Zsh.
+- `./tmux-install.sh` loads [tmux.conf](tmux.conf) from `~/.tmux.conf`.
+- `./nvim-install.sh` loads [Neovim](nvim/init.lua) from `~/.config/nvim/init.lua`.
 
-If you find something useful here and want to use it:
+## FreeBSD updates
 
-1. **Fork this repository** - Don't use it directly
-2. **Make your own modifications** - Adapt it to your needs
-3. **Review changes carefully** - Before pulling in any new commits from upstream, examine what has changed
-4. **Expect breaking changes** - I don't maintain backwards compatibility
+Run `bsdup` on a pkgbase host with Bastille 1.5.0+ and thin jails.
+It patches the host and shared releases, then automatically upgrades
+packages and removes unused dependencies on the host and in running jails.
+It replaces `portup` and stops on the first failure.
 
-Seriously though, you're probably better off starting from scratch or finding a more general-purpose dotfiles repository as a base.
-
-## What's Included
-
-- Neovim configuration
-- Shell configurations
-- Git settings
-- Other development environment customizations
+Keep `FreeBSD-base` on the current release channel. If you use the Rex
+multiplexer, enable its `rex` repository. Handle snapshots, reboots and
+release changes separately.
 
 ## Ghostty Theme
 
-The [SubMonokai theme repository](https://github.com/scruffydan/submonokai) is
-bundled in `submonokai/` as a Git subtree, including its other app themes and fonts.
-A normal clone or pull includes the committed theme files; no separate checkout,
-submodule setup, or theme symlink is needed.
+Run `./ghostty-install.sh` to include the [Ghostty config](ghostty). It's
+safe to rerun and respects `XDG_CONFIG_HOME`. Ghostty and tmux load the
+bundled [SubMonokai](submonokai/) theme directly.
 
-```sh
-# With dotfiles cloned at ~/dotfiles, include its Ghostty config once.
-./ghostty-install.sh
-```
-
-Ghostty loads `~/dotfiles/submonokai/SubMonokai.ghostty` directly. The installer
-preserves local config settings, respects `XDG_CONFIG_HOME`, and is safe to rerun.
-An older `themes/SubMonokai` symlink can remain; this config no longer uses it.
+For Rex, choose **Import Theme File** and select
+[`SubMonokai.ghostty`](submonokai/SubMonokai.ghostty). For iTerm2 or
+macOS Terminal, import the [iTerm2](submonokai/Submonokai.itermcolors) or
+[Terminal](submonokai/SubMonokai.terminal) profile. Re-import after changes.
 
 ### Automatic updates
 
-Make theme changes in the standalone SubMonokai repository and merge them into
-its `master` branch. The **SubMonokai** GitHub Actions workflow checks that branch
-hourly and commits subtree updates directly to this repository's `master` branch.
-It uses the built-in `GITHUB_TOKEN`; no additional secret is required.
+Edit themes in [SubMonokai](https://github.com/scruffydan/submonokai).
+The [hourly workflow](.github/workflows/submonokai.yml) syncs upstream
+`master` into this repository. Pull the changes and reload Ghostty or tmux.
 
-After the workflow succeeds, pull dotfiles normally and reload Ghostty to use the
-updated theme. The scheduled check is not instantaneous and GitHub can delay it.
-You can also run the workflow from the Actions tab. GitHub disables schedules in
-public repositories after 60 days without activity; re-enable the workflow there
-if needed. Automation starts once its workflow is merged into `master`.
-
-To refresh the subtree locally instead, start with a clean working tree and run:
-
-```sh
-sh scripts/sync-submonokai.sh
-```
-
-This creates local subtree commits when upstream has changed; review and push
-them normally. Edit themes upstream rather than inside the bundled copy to avoid
-merge conflicts. If synchronization fails, the last committed version stays
-available; check the workflow logs before expecting newer colours from a pull.
-Merge subtree import/update PRs with a merge commit so Git retains their subtree
-metadata; do not squash or rebase them.
-
-For Rex, run **Import Theme File** in its command palette and select
-`submonokai/SubMonokai.ghostty`. For iTerm2, import
-`submonokai/Submonokai.itermcolors`. For macOS Terminal, import
-`submonokai/SubMonokai.terminal` in **Settings → Profiles**. Imports are separate
-from the Git sync; re-import to apply theme changes. Automatic app-level
-synchronization is not verified.
+For a manual sync, run `sh scripts/sync-submonokai.sh` from a clean working
+tree. Review the local commits before pushing. **Use a merge commit for
+subtree PRs.** Squashing or rebasing loses the subtree metadata.
 
 ## Rex Setup
 
-Rex can replace Ghostty and tmux for local work on macOS. Install the
-[Rex Mac client](https://www.superlogical.com/rex/docs/installation), then run:
+Install the [Rex Mac client](https://www.superlogical.com/rex/docs/installation).
+If you already have a Rex `init.lua`, it must be a regular file. The installer
+loads [shared bindings](rex/init.lua) before your local settings and is safe
+to rerun.
 
 ```sh
 ./rex-install.sh
@@ -86,35 +61,10 @@ rex config check
 rex config reload
 ```
 
-With dotfiles checked out at `~/dotfiles`, the installer adds a Lua
-`dofile()` include to `${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua`.
-It is safe to rerun. Any existing settings in that file run after the
-shared bindings. If `init.lua` is already a symlink, replace it with a
-regular config file before running the installer.
-
-On macOS the installer, and every Rex config load, applies the
-[Rex app preferences](rex/macos-preferences.js). The installer also installs
-missing faces of the bundled SauceCodePro Nerd Font Mono in
-`~/Library/Fonts`, and the preferences set the terminal font to that family at 16 pt.
-Quit and reopen Rex to pick up the settings. They include the Classic tinted interface,
-an always-visible top toolbar, and compact panes with headers on hover.
-Changes to pane borders and inactive pane dimming in Rex Settings survive
-config reloads. If an earlier setup saved custom values, reset them once to
-use Rex's defaults.
-
-Terminal settings include smooth scrolling and resizing, plus copy on selection.
-The cursor has rounded corners, smooth movement, and the Warp shader.
-The experimental Quick Terminal replaces Ghostty's
-and drops from the top of the display with the mouse at 80% width and 50%
-height, with its toolbar on hover.
-`rex/init.lua` binds ``Cmd-` `` to toggle it from any app.
-Auto appearance uses Merino Light and
-SubMonokai with both extended palettes enabled. On a new Mac, use **Import
-Theme File** to add and select the bundled SubMonokai theme as described above.
-Later installer runs select the existing import by name.
-
-Rex uses `Ctrl-a` as its prefix. A few familiar tmux keys apply to Rex tabs
-and panes:
+On macOS, the installer adds missing SauceCodePro Nerd Font Mono faces.
+Rex reapplies [app preferences](rex/macos-preferences.js) on each config
+load. Import [SubMonokai](#ghostty-theme) once, then quit and reopen Rex.
+Use ``Cmd-` `` to toggle Quick Terminal from any app.
 
 | Keys after `Ctrl-a` | Action |
 |---|---|
@@ -135,181 +85,72 @@ and panes:
 | Tilde | Float or dock the focused pane |
 | `Ctrl-a` | Send a literal `Ctrl-a` to the active terminal |
 
-Keys marked "repeats" work like tmux `bind -r`: after the first press, Rex
-enters a nav mode where `n`, `N`, `Ctrl-h/j/k/l` and `H/J/K/L` keep working
-without the prefix. Press `Esc` to leave the mode.
+For repeatable keys, press `Ctrl-a` once and keep using the navigation
+keys until you press `Esc`. Pane focus (`h/j/k/l`) takes one prefix per move.
+In Neovim, use `Ctrl-w h/j/k/l` to change splits and `Ctrl-w p` to go back.
 
-Move between Neovim splits with `Ctrl-w h/j/k/l` and return to the previous
-split with `Ctrl-w p`. Sidekick opens its CLI in a Neovim terminal.
-
-The first session on an empty Rex server becomes `main-<hostname>`, using
-the short hostname (for example, `main-studio` on `studio.local`). If the
-hostname is unavailable, the name defaults to `main`. Rex can't distinguish
-a generated name from one you pass to `rex new work`. To choose another name,
-rename the first session after it opens (`Ctrl-a .`). Opening later sessions
-preserves that choice and their names.
-
-A local `rex do --all` process watches for new sessions while the server runs.
-On startup it moves `main-<hostname>` to the front if it exists. Otherwise,
-it gives that name to the first session.
-To apply this to a running server, choose **Put this host's main session first**
-from the command palette (`Cmd-Shift-P`).
+The [session watcher](rex/ensure-main.lua) puts `main-<hostname>` first,
+using the short hostname or `main` if unavailable. If that session is
+missing at startup, Rex renames the first session, even if you named it
+with `rex new`. Rename it afterwards with `Ctrl-a .`. To reorder a running
+server, open `Cmd-Shift-P` and choose **Put this host's main session first**.
 
 ### Remote tmux from Rex
-
-Connect over SSH and attach to or create a tmux session on the server:
 
 ```sh
 ssh -t server 'tmux new-session -A -s main'
 ```
 
-With these dotfiles on the server, press `Ctrl-a Ctrl-a` to send the remote
-tmux prefix, then press the tmux command key. Stock tmux uses `Ctrl-b`.
-If the host cannot resolve Rex's `xterm-rex` terminal type, run the SSH
-command with `TERM=xterm-256color`.
-
-Existing tmux servers retain the old bare navigation bindings after a
-config reload. A fresh tmux server starts with native Neovim split
-navigation and the prefix-based tmux pane bindings.
+Press `Ctrl-a Ctrl-a` to send the prefix to remote tmux with these dotfiles.
+Stock tmux uses `Ctrl-b`. If the server doesn't recognize `xterm-rex`,
+prefix the SSH command with `TERM=xterm-256color`.
 
 ## Tmux Theme
 
-`tmux.conf` sources `~/dotfiles/submonokai/SubMonokai.tmux.conf` for its palette,
-status colours and window labels, pane backgrounds and focus dimming, menus,
-popups, and borders. Keybindings, terminal capabilities, status position, and
-other behaviour stay in `tmux.conf`.
-
-Edit the tmux export in the standalone [SubMonokai repository](https://github.com/scruffydan/submonokai),
-then use the same subtree sync described above to bring it into dotfiles.
-Reload tmux with `<prefix> r` after pulling an update. Requires tmux 3.8+.
-The native dark palette supplies named colours, while explicit styles preserve
-the original appearance: dim charcoal menus/popups with bright borders, yellow
-normal active pane borders, orange/cyan tree previews, and red copy-mode marks.
-The orange active-window tab, status colours, pane backgrounds, and focus dimming
-also stay the same. See the bundled theme's README for details.
+Use tmux 3.8+ with `fzf`, `grep` and `awk`.
+[SubMonokai](submonokai/SubMonokai.tmux.conf) sets the colours and styles.
+[tmux.conf](tmux.conf) sets the bindings and behaviour. Reload with
+`Ctrl-a r`. Start a fresh server to clear older unprefixed navigation bindings.
 
 ## Zen Setup (macOS only)
 
-Quit Zen, then configure its private-window shortcut, workspace container
-routing, and preference syncing:
+Quit Zen, run `./zen-macos-install.sh` on each Mac, then reopen Zen.
+The installer updates all standard profiles. To choose specific profiles,
+pass their directories from `about:support` as arguments. It's safe to rerun.
+
+- `Cmd-Shift-N` opens a private window. This replaces the New Blank Window
+  shortcut and stays local to each profile.
+- Tabs opened in a container use its assigned workspace.
+- With Settings sync enabled, Zen syncs workspace routing and the
+  picture-in-picture (PiP) preference. To enable automatic PiP, set
+  `media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled`
+  to `true` in `about:config` on one device.
+
+## Neovim setup
+
+Use Neovim 0.13 with Git, a C compiler, `ripgrep`, `fd` and a
+[Nerd Font](https://www.nerdfonts.com/font-downloads). Run `:checkhealth`
+after installation. Image previews need ImageMagick and a terminal that
+supports Kitty graphics, such as Ghostty.
+
+- **macOS and Linux** — [Mason](nvim/lua/plugins/mason.lua) installs the
+  Tree-sitter CLI, Lua Language Server, Marksman, Harper and Terraform
+  Language Server. With npm available it also installs Bash Language Server and
+  ShellCheck. Use `:Mason` to add servers and restart Neovim. Put overrides
+  in `nvim/after/lsp/<server_name>.lua`.
+- **FreeBSD** — Mason is disabled. Run `pkg install tree-sitter bash ImageMagick7`
+  for parser compilation, the CodeDiff build and image previews.
+
+Use `Space fn` to view message history and `Space fk` to search
+keymaps. The statusline shows progress while language servers work.
+
+Run the LSP toggle test from the repository root. The progress test also
+requires installed plugins.
 
 ```sh
-./zen-macos-install.sh
+nvim --clean --headless -l tests/nvim_lsp.lua
+nvim --clean --headless -l tests/nvim_progress.lua
 ```
-
-This macOS-only installer updates every profile under
-`~/Library/Application Support/zen/Profiles/`. For a custom macOS profile, pass
-the profile directory shown in `about:support` (multiple directories are accepted):
-
-```sh
-./zen-macos-install.sh "/path/to/zen/profile"
-```
-
-Run this once on each Mac, then reopen Zen. The script is safe to rerun and:
-
-- Sets **Command-Shift-N** to open a private window, replacing Command-Shift-P.
-  It clears the conflicting New Blank Window shortcut and preserves other
-  custom shortcuts in `customKeys.json`. These shortcuts are local to each
-  profile and do not sync, so run the installer on every Mac where you want them.
-- Enables `zen.workspaces.force-container-workspace` through `user.js` so tabs
-  opened in a container use the workspace assigned to that container, and opts
-  the setting into Settings sync.
-  In Zen 1.24.1b, moving an existing tab between workspaces does not change
-  its container.
-- Enables PiP preference syncing through `user.js`, preserving existing entries.
-
-Settings sync must be enabled on each Mac. Run the installer on each Mac to
-allow both preferences to sync.
-
-For PiP, the script enables syncing only; enable
-`media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled`
-in `about:config` on one device to sync its value. Both sync opt-ins are reapplied
-at startup through `user.js`, along with enabling workspace container routing.
-
-## Requirements
-
-### Neovim Configuration
-
-This configuration targets Neovim 0.13. Run `:checkhealth` after installation.
-
-Neovim's experimental UI2 groups notifications and ordinary editor messages
-in a rounded window at the bottom right. The window uses up to a quarter of
-the editor height. Each message disappears after three seconds. Use
-`<leader>fn` to open the message history (`:messages`).
-
-The statusline shows Neovim's average progress and task count alongside active
-language server tasks such as indexing. Each server reports its own task title
-and may include a percentage. The progress display disappears when work ends.
-
-From the repository root, run `nvim --clean --headless -l tests/nvim_lsp.lua`
-to test the global LSP toggle. Once the plugins are installed, run
-`nvim --clean --headless -l tests/nvim_progress.lua` to test statusline progress.
-
-- **Nerd Font** - Required for Neovide and icons in which-key, Oil, and other plugins
-  - macOS: `brew install --cask font-sauce-code-pro-nerd-font`
-  - Linux/Windows/FreeBSD: Download from [Nerd Fonts](https://www.nerdfonts.com/font-downloads)
-
-### Terminal Requirements
-
-- **Kitty Graphics Protocol support** - Required for image previews in Neovim (Oil, Snacks image viewer)
-  - Supported terminals: ghostty, kitty, wezterm (limited)
-  - Your terminal (ghostty) supports this
-
-### Tmux Requirements
-
-- **tmux** (>= 3.8) - Required for the native theme palette
-- **fzf** - Required for fuzzy finding sessions
-- **grep** - Required for filtering session list (standard on most systems)
-
-The **Move Window to Session** menu shows names and targets sessions by ID.
-
-### Neovim Dependencies
-
-- **SauceCodePro Nerd Font** - Required for icons (same as Neovim requirement)
-- **ripgrep (rg)** - Required for snacks.nvim picker grep and grug-far.nvim search/replace; optional for `:grep` command (falls back to system grep if not available)
-- **fd** - Required for snacks.nvim explorer picker
-- **C compiler** (gcc/clang) - Required for treesitter parser compilation (typically pre-installed on macOS and FreeBSD)
-- **tree-sitter-cli** (0.25.0 or later) - Required for nvim-treesitter main branch
-  - macOS/Linux: Auto-installed by Mason on first launch
-  - FreeBSD: Install via `pkg` (Mason doesn't have FreeBSD binaries)
-- **git** - Required for lazy.nvim plugin manager and gitsigns
-- **ImageMagick** - Required for snacks.nvim image rendering (non-PNG formats, enables image previews in Oil with `<C-p>`)
-  - macOS: `brew install imagemagick`
-  - FreeBSD: `pkg install ImageMagick7`
-  - Ubuntu/Debian: `apt install imagemagick`
-- **bash** - Required on FreeBSD for codediff.nvim build script (no pre-built FreeBSD binaries)
-  - FreeBSD: `pkg install bash`
-- **awk** - Used in tmux status bar (typically pre-installed on macOS, Linux, and FreeBSD)
-
-### LSP Support
-
-LSP (Language Server Protocol) support is available on macOS, Linux, and Windows via Mason. FreeBSD is not supported as Mason doesn't provide FreeBSD binaries - the LSP configuration is automatically skipped on unsupported platforms.
-
-**Auto-installed LSPs:**
-- `lua_ls` - Lua language server
-- `marksman` - Markdown language server
-- `harper_ls` - Grammar checker for comments and markdown
-- `terraformls` - Terraform language server
-- `bashls` - Bash language server (uses shellcheck for diagnostics)
-- `shellcheck` - Shell script linter (used by bashls)
-
-**How it works:**
-- `nvim-lspconfig` provides default configs (cmd, filetypes, root_markers) for 300+ servers
-- `mason-lspconfig` auto-enables servers installed via Mason
-- Custom settings go in `nvim/after/lsp/<server_name>.lua` (overrides defaults)
-
-**Adding more LSPs:**
-
-1. Install the LSP server via Mason: `:Mason` -> search -> `i` to install
-2. Restart Neovim - the server will be auto-enabled with nvim-lspconfig defaults
-3. (Optional) Add custom settings in `nvim/after/lsp/<server_name>.lua`:
-   ```lua
-   return {
-     settings = { ... },  -- Only specify what you want to customize
-   }
-   ```
-
-**Note:** Most LSPs (pyright, ts_ls, bashls, jsonls, yamlls) require Node.js to be installed.
 
 ## Tmux Keybindings
 
@@ -382,7 +223,7 @@ panes. These bindings stop at the edge of the layout.
 
 ## Neovim Keymaps
 
-Leader key is `<Space>`.
+Press `Space` for `<leader>` and backslash for `<localleader>`.
 
 ### Navigation
 
@@ -570,7 +411,7 @@ Use `<Tab>` to select multiple items, then delete to remove them all at once.
 
 ### Grep (ripgrep)
 
-Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls back to system `grep` if ripgrep is not installed.
+If ripgrep is unavailable, `:grep` uses the system `grep`.
 
 **Basic Usage:**
 
@@ -580,20 +421,12 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | `:grep "pattern" src/` | Search in specific directory |
 | `:grep! "pattern"` | Search without auto-opening first result |
 
-**Tips:**
-- Results open in the quickfix list (use `<leader>qo` to open)
-- Navigate results with `]q`/`[q` or `:cn`/`:cp`
-- Use `:cdo s/old/new/gc` to replace across all matches with confirmation
-- Note: grepformat is configured to navigate to line only (not exact column) for better `:cdo` compatibility
-
-**Search and Replace Workflow:**
+Review matches in quickfix (`<leader>qo`). Move between them with `]q`
+and `[q`. To confirm each replacement before saving, use this sequence.
 
 ```vim
-" 1. Search for pattern
 :grep "old_function" .
-
-" 2. Review matches in quickfix (use <leader>qo to open)
-" 3. Replace in all matched files with confirmation
+:copen
 :cdo s/old_function/new_function/gc
 :wa
 ```
@@ -609,16 +442,9 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | `:cfdo %s/old/new/g` | Replace in each file containing matches (no confirmation) |
 | `:cfdo %s/old/new/g \| update` | Replace and save all files |
 
-**Notes:**
-- `:cdo` runs on each quickfix entry (can run multiple times per file if multiple matches)
-- `:cfdo` runs on each file once (more efficient for whole-file replacements)
-- Always use `:copen` first to review matches before bulk replacing
-- The `\| update` saves files after replacing (optional)
-
-**Configuration:**
-- Hidden files are included by default
-- `.gitignore` is respected by default (toggle with `<leader>tG`)
-- Smart case matching (case-insensitive unless uppercase used)
+`:cdo` runs once per quickfix entry. `:cfdo` runs once per file. Ripgrep
+includes hidden files, uses smart case and respects `.gitignore` by default.
+Toggle ignore rules with `<leader>tG`.
 
 ### Change
 
@@ -647,7 +473,7 @@ Uses ripgrep (`rg`) as the external grep program with sensible defaults. Falls b
 | `<leader>Sw` | Search and replace word under cursor |
 | `<leader>Sf` | Search and replace in current file |
 
-**In grug-far buffer** (mappings use `<localleader>`; your `maplocalleader` is set to `\\` by default in `nvim/init.lua`):
+**In the grug-far buffer**
 
 | Keymap | Action |
 |--------|--------|
@@ -751,9 +577,7 @@ Neovim 0.12+ provides built-in LSP keymaps. Custom keymaps are defined in `nvim/
 
 ### Treesitter Text Objects
 
-Provides syntax-aware text objects using treesitter. These work with any operator (`d`, `y`, `c`, `v`, etc.) and allow you to select, delete, yank, or change code structures based on their semantic meaning rather than just brackets or whitespace.
-
-**Text Object Selection** (use with operators like `d`, `y`, `c`, or in visual mode):
+**Text objects** work with operators such as `d`, `y` and `c`, or in visual mode.
 
 | Keymap | Action |
 |--------|--------|
@@ -821,15 +645,8 @@ Provides syntax-aware text objects using treesitter. These work with any operato
 | `dp` | Put change to other buffer |
 | `<leader>b` | Toggle explorer panel |
 
-**Git Integration:**
-
-CodeDiff is configured inside Neovim and used by Neogit as the diff viewer.
-Git CLI difftool and mergetool use built-in `nvimdiff`:
-
-```bash
-git difftool           # Compare files using nvimdiff
-git mergetool          # Resolve merge conflicts using nvimdiff
-```
+Neogit uses CodeDiff. On the command line, `git difftool` and
+`git mergetool` use `nvimdiff`.
 
 ### Toggles
 
@@ -851,7 +668,7 @@ git mergetool          # Resolve merge conflicts using nvimdiff
 
 ### Completion (blink.cmp)
 
-Blink.cmp provides the completion menu with sources from LSP, snippets, buffer text, and file paths. All sources are combined and ranked by relevance. The source name (LSP, Buffer, etc.) is shown next to each item.
+Blink combines suggestions from language servers, snippets, buffers and file paths.
 
 | Keymap | Action |
 |--------|--------|
@@ -863,7 +680,8 @@ Blink.cmp provides the completion menu with sources from LSP, snippets, buffer t
 | `<C-e>` | Cancel completion |
 | `<C-Space>` | Trigger completion manually |
 
-**Toggles:**
+**Toggles**
+
 | Keymap | Action |
 |--------|--------|
 | `<leader>tc` | Toggle completion menu (blink/off) |
@@ -971,42 +789,13 @@ Yanks (`y`) go to the system clipboard, while deletes (`d`, `x`, `c`) stay in in
 
 ## Zsh prompt
 
-The prompt accepts input while Git status loads. Each new prompt starts with
-the Git section blank and fills it in when the current check finishes.
-The full [zsh-async v1.8.6 source snapshot](https://github.com/mafredri/zsh-async/tree/v1.8.6)
-is bundled alongside syntax highlighting.
-
-## FreeBSD updates
-
-Run `bsdup` without arguments on a pkgbase host with Bastille 1.5.0 or
-newer and pkgbase thin jails. It stops on the first failure.
-
-1. Patch the host with `pkg upgrade -r FreeBSD-base`, then run
-   `bastille update` for each shared release. Keep the host's
-   `FreeBSD-base` repository on the current release channel (for example,
-   `base_release_2` on 15.2). `bsdup` uses the configured channel without
-   overriding the release version.
-2. Update packages on the host, then in each running jail. This replaces
-   `portup`. Each system uses its own enabled repositories except
-   `FreeBSD-base`. Both the upgrade and subsequent cleanup are automatic
-   (`pkg upgrade -y` and `pkg autoremove -y`). The package step stops if
-   no eligible repository remains or if the Rex multiplexer is installed
-   without its `rex` repository enabled. FreeBSD ports has a different
-   package with the same name.
-
-`bsdup` reads each release's `OSVERSION` from its `uname` binary under
-Bastille's default `/usr/local/bastille/releases` directory. When pkg
-re-registers `FreeBSD-caroot`, the certificate rebuild uses the shared
-release's trusted and distrusted certificates plus each jail's local
-certificates. This works around the thin jail's `/usr/share` symlink,
-which only resolves inside the jail.
-
-Handle snapshots, reboots and release changes separately.
+You can type while Git status loads. The prompt fills in the Git section
+when the [background check](zsh/zsh-async/) finishes.
 
 ## Time Machine logs (macOS)
 
-Run `tm-logs` to stream `backupd` messages, including info, without the repetitive
-`LogLimits` notices. Run `tm-errors` for errors and faults only. Press `Ctrl+C` to stop either stream.
+Use `tm-logs` for backup activity or `tm-errors` for errors and faults.
+Press `Ctrl-C` to stop.
 
 ## Zsh Keybindings
 
@@ -1015,7 +804,3 @@ Run `tm-logs` to stream `backupd` messages, including info, without the repetiti
 | `Ctrl+e` | Edit current command in `$EDITOR` |
 | `Up/Down` | Smart history search (type partial command first) |
 | `Delete` | Forward delete character |
-
-## Usage
-
-This repository is managed as my personal configuration. If you're me and setting up a new machine, you know what to do. If you're not me, you probably want to look elsewhere.
