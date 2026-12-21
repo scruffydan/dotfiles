@@ -37,14 +37,14 @@ if portup jail1 2>/dev/null; then fail 'Accepted a jail argument'; fi
 (( $#calls == 0 )) || fail 'Started an upgrade despite an unexpected argument'
 
 portup
-[[ $calls[1] == 'pkg upgrade -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex -r custom-host' ]] ||
-  fail "Unexpected host repositories: $calls[1]"
+[[ $calls[1] == 'pkg upgrade -y -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex -r custom-host' ]] ||
+  fail "Unexpected host upgrade: $calls[1]"
 [[ $calls[2] == 'pkg autoremove -y' &&
-   $calls[3] == 'jexec jail1 pkg upgrade -r FreeBSD-ports' &&
+   $calls[3] == 'jexec jail1 pkg upgrade -y -r FreeBSD-ports' &&
    $calls[4] == 'jexec jail1 pkg autoremove -y' &&
-   $calls[5] == 'jexec jail2 pkg upgrade -r FreeBSD-ports -r custom-jail' &&
+   $calls[5] == 'jexec jail2 pkg upgrade -y -r FreeBSD-ports -r custom-jail' &&
    $calls[6] == 'jexec jail2 pkg autoremove -y' ]] ||
-  fail 'Expected cleanup after each successful upgrade'
+  fail 'Expected automatic upgrades and cleanup on the host and both jails'
 
 calls=()
 enabled=(FreeBSD-ports FreeBSD-base custom-rex)
@@ -61,12 +61,12 @@ if portup 2>/dev/null; then fail 'Accepted a base-only repository list'; fi
 (( $#calls == 0 )) || fail 'Attempted an unrestricted upgrade'
 
 enabled=(FreeBSD-ports FreeBSD-base)
-fail_on='pkg upgrade -r FreeBSD-ports'
+fail_on='pkg upgrade -y -r FreeBSD-ports'
 if portup; then fail 'Ignored host upgrade failure'; fi
 [[ $#calls == 1 && $calls[1] == "$fail_on" ]] || fail 'Expected only the host ports attempt'
 
 calls=()
-fail_on='jexec jail1 pkg upgrade -r FreeBSD-ports'
+fail_on='jexec jail1 pkg upgrade -y -r FreeBSD-ports'
 if portup; then fail 'Ignored jail upgrade failure'; fi
 [[ $#calls == 3 && $calls[3] == "$fail_on" ]] || fail 'Ran cleanup after a failed jail upgrade'
 

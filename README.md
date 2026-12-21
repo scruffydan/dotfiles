@@ -989,8 +989,9 @@ and pkgbase thin jails. Use them for routine patches within a release.
   trusted and distrusted certificates plus each jail's local certificates.
   This works around the thin jail's `/usr/share` symlink, which only
   resolves inside the jail.
-- `portup` updates the host and then each running jail using that system's
-  enabled repositories except `FreeBSD-base`. It stops if none remain or
+- `portup` runs `pkg upgrade -y` on the host and then in each running jail,
+  automatically confirming upgrades. It uses each system's enabled
+  repositories except `FreeBSD-base`. It stops if none remain or
   if the Rex multiplexer is installed without its `rex` repository enabled.
   FreeBSD ports has a different package with the same name. After each
   successful upgrade, `portup` runs `pkg autoremove -y` on that system.

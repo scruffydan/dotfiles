@@ -89,7 +89,7 @@ _portup_packages() {
     done
   fi
 
-  "${pkg_cmd[@]}" upgrade "${repo_args[@]}" || return 1
+  "${pkg_cmd[@]}" upgrade -y "${repo_args[@]}" || return 1
   "${pkg_cmd[@]}" autoremove -y
 }
 portup() {
