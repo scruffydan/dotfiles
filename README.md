@@ -978,26 +978,30 @@ is bundled alongside syntax highlighting.
 
 ## FreeBSD updates
 
-Run these Zsh functions on a pkgbase host with Bastille 1.5.0 or newer
-and pkgbase thin jails. Use them for routine patches within a release.
+Run `bsdup` without arguments on a pkgbase host with Bastille 1.5.0 or
+newer and pkgbase thin jails. It stops on the first failure.
 
-- `bsdup` updates the host base from `FreeBSD-base`, then runs
-  `bastille update` for each shared release. It assumes Bastille's default
-  directory, `/usr/local/bastille/releases`, and reads each release's
-  `OSVERSION` from its `uname` binary. When pkg re-registers
-  `FreeBSD-caroot`, the certificate rebuild uses the shared release's
-  trusted and distrusted certificates plus each jail's local certificates.
-  This works around the thin jail's `/usr/share` symlink, which only
-  resolves inside the jail.
-- `portup` runs `pkg upgrade -y` on the host and then in each running jail,
-  automatically confirming upgrades. It uses each system's enabled
-  repositories except `FreeBSD-base`. It stops if none remain or
-  if the Rex multiplexer is installed without its `rex` repository enabled.
-  FreeBSD ports has a different package with the same name. After each
-  successful upgrade, `portup` runs `pkg autoremove -y` on that system.
+1. Patch the host with `pkg upgrade -r FreeBSD-base`, then run
+   `bastille update` for each shared release. Keep the host's
+   `FreeBSD-base` repository on the current release channel (for example,
+   `base_release_2` on 15.2). `bsdup` uses the configured channel without
+   overriding the release version.
+2. Update packages on the host, then in each running jail. This replaces
+   `portup`. Each system uses its own enabled repositories except
+   `FreeBSD-base`. Both the upgrade and subsequent cleanup are automatic
+   (`pkg upgrade -y` and `pkg autoremove -y`). The package step stops if
+   no eligible repository remains or if the Rex multiplexer is installed
+   without its `rex` repository enabled. FreeBSD ports has a different
+   package with the same name.
 
-Both commands take no arguments and stop on the first failure. Handle
-snapshots and reboots separately.
+`bsdup` reads each release's `OSVERSION` from its `uname` binary under
+Bastille's default `/usr/local/bastille/releases` directory. When pkg
+re-registers `FreeBSD-caroot`, the certificate rebuild uses the shared
+release's trusted and distrusted certificates plus each jail's local
+certificates. This works around the thin jail's `/usr/share` symlink,
+which only resolves inside the jail.
+
+Handle snapshots, reboots and release changes separately.
 
 ## Time Machine logs (macOS)
 
