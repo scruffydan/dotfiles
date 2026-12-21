@@ -4,7 +4,7 @@ setopt err_exit no_unset
 source "${0:A:h:h}/zsh/aliases"
 
 fail() { print -u2 -- "$1"; exit 1; }
-sysctl() { print 0; }
+sysctl() { print "$jailed"; }
 jls() { print -l jail1 jail2; }
 sudo() {
   if [[ $1 == env ]]; then
@@ -30,59 +30,35 @@ sudo() {
 }
 
 typeset -a calls enabled update_env
+jailed=0
 fail_on=''
+mock_osversion=1502000
 mock_origins=$'ports-mgmt/pkg\nsuperlogical/rex\nshells/zsh'
 enabled=(FreeBSD-ports FreeBSD-ports-kmods FreeBSD-base rex custom-host)
-if portup jail1 2>/dev/null; then fail 'Accepted a jail argument'; fi
+if bsdup jail1 2>/dev/null; then fail 'Accepted a jail argument'; fi
 (( $#calls == 0 )) || fail 'Started an upgrade despite an unexpected argument'
+jailed=1
+if bsdup; then fail 'Allowed updates from inside a jail'; fi
+(( $#calls == 0 )) || fail 'Started an upgrade inside a jail'
+jailed=0
 
-portup
-[[ $calls[1] == 'pkg upgrade -y -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex -r custom-host' ]] ||
-  fail "Unexpected host upgrade: $calls[1]"
-[[ $calls[2] == 'pkg autoremove -y' &&
-   $calls[3] == 'jexec jail1 pkg upgrade -y -r FreeBSD-ports' &&
-   $calls[4] == 'jexec jail1 pkg autoremove -y' &&
-   $calls[5] == 'jexec jail2 pkg upgrade -y -r FreeBSD-ports -r custom-jail' &&
-   $calls[6] == 'jexec jail2 pkg autoremove -y' ]] ||
-  fail 'Expected automatic upgrades and cleanup on the host and both jails'
-
-calls=()
-enabled=(FreeBSD-ports FreeBSD-base custom-rex)
-if portup 2>/dev/null; then fail 'Accepted missing Rex repository'; fi
-(( $#calls == 0 )) || fail 'Attempted an upgrade without the Rex repository'
-
-mock_origins=error
-if portup 2>/dev/null; then fail 'Ignored a failed package lookup'; fi
-(( $#calls == 0 )) || fail 'Ran an upgrade after a failed package lookup'
-
-mock_origins=$'ports-mgmt/pkg\nsysutils/rex'
-enabled=(FreeBSD-base)
-if portup 2>/dev/null; then fail 'Accepted a base-only repository list'; fi
-(( $#calls == 0 )) || fail 'Attempted an unrestricted upgrade'
-
-enabled=(FreeBSD-ports FreeBSD-base)
-fail_on='pkg upgrade -y -r FreeBSD-ports'
-if portup; then fail 'Ignored host upgrade failure'; fi
-[[ $#calls == 1 && $calls[1] == "$fail_on" ]] || fail 'Expected only the host ports attempt'
-
-calls=()
-fail_on='jexec jail1 pkg upgrade -y -r FreeBSD-ports'
-if portup; then fail 'Ignored jail upgrade failure'; fi
-[[ $#calls == 3 && $calls[3] == "$fail_on" ]] || fail 'Ran cleanup after a failed jail upgrade'
-
-calls=()
-mock_osversion=1502000
-fail_on='bastille update 15.1-RELEASE'
-if bsdup; then fail 'Ignored release update failure'; fi
-[[ $#calls == 2 && $calls[1] == 'pkg upgrade -r FreeBSD-base' &&
-   $calls[2] == "$fail_on" ]] || fail 'Expected base updates to stop at the first failure'
-
-calls=()
-update_env=()
-fail_on=''
+base_updates=(
+  'pkg upgrade -r FreeBSD-base'
+  'bastille update 15.1-RELEASE'
+  'bastille update 15.2-RELEASE'
+)
+expected=(
+  "${base_updates[@]}"
+  'pkg upgrade -y -r FreeBSD-ports -r FreeBSD-ports-kmods -r rex -r custom-host'
+  'pkg autoremove -y'
+  'jexec jail1 pkg upgrade -y -r FreeBSD-ports'
+  'jexec jail1 pkg autoremove -y'
+  'jexec jail2 pkg upgrade -y -r FreeBSD-ports -r custom-jail'
+  'jexec jail2 pkg autoremove -y'
+)
 bsdup
-[[ $#calls == 3 && $calls[3] == 'bastille update 15.2-RELEASE' &&
-   $update_env[1] == OSVERSION=1501000 && $update_env[4] == OSVERSION=1502000 ]] ||
+[[ ${(F)calls} == "${(F)expected}" ]] || fail "Unexpected update sequence: ${(F)calls}"
+[[ $update_env[1] == OSVERSION=1501000 && $update_env[4] == OSVERSION=1502000 ]] ||
   fail 'Expected each shared release to use its own OSVERSION'
 certs=/usr/local/bastille/releases/15.2-RELEASE/usr/share/certs
 [[ $update_env[5] == "TRUSTPATH=$certs/trusted:usr/local/share/certs/trusted:usr/local/share/certs" &&
@@ -90,6 +66,45 @@ certs=/usr/local/bastille/releases/15.2-RELEASE/usr/share/certs
   fail 'Expected the shared release and jail-local certificate directories'
 
 calls=()
+fail_on='pkg upgrade -r FreeBSD-base'
+if bsdup; then fail 'Ignored host base upgrade failure'; fi
+(( $#calls == 1 )) || fail 'Continued after a failed host base upgrade'
+
+calls=()
+fail_on='bastille update 15.1-RELEASE'
+if bsdup; then fail 'Ignored release update failure'; fi
+[[ $#calls == 2 && $calls[2] == "$fail_on" ]] || fail 'Continued after a failed release update'
+
+calls=()
+fail_on=''
 mock_osversion=''
 if bsdup 2>/dev/null; then fail 'Accepted an empty OSVERSION'; fi
 (( $#calls == 2 )) || fail 'Attempted a release update without its OSVERSION'
+
+calls=()
+mock_osversion=1502000
+enabled=(FreeBSD-ports FreeBSD-base custom-rex)
+if bsdup 2>/dev/null; then fail 'Accepted missing Rex repository'; fi
+[[ ${(F)calls} == "${(F)base_updates}" ]] || fail 'Attempted a ports upgrade without the Rex repository'
+
+calls=()
+mock_origins=error
+if bsdup 2>/dev/null; then fail 'Ignored a failed package lookup'; fi
+[[ ${(F)calls} == "${(F)base_updates}" ]] || fail 'Ran an upgrade after a failed package lookup'
+
+calls=()
+mock_origins=$'ports-mgmt/pkg\nsysutils/rex'
+enabled=(FreeBSD-base)
+if bsdup 2>/dev/null; then fail 'Accepted a base-only repository list'; fi
+[[ ${(F)calls} == "${(F)base_updates}" ]] || fail 'Attempted an unrestricted upgrade'
+
+calls=()
+enabled=(FreeBSD-ports FreeBSD-base)
+fail_on='pkg upgrade -y -r FreeBSD-ports'
+if bsdup; then fail 'Ignored host package upgrade failure'; fi
+[[ $#calls == 4 && $calls[4] == "$fail_on" ]] || fail 'Continued after a failed host package upgrade'
+
+calls=()
+fail_on='jexec jail1 pkg upgrade -y -r FreeBSD-ports'
+if bsdup; then fail 'Ignored jail upgrade failure'; fi
+[[ $#calls == 6 && $calls[6] == "$fail_on" ]] || fail 'Ran cleanup after a failed jail upgrade'

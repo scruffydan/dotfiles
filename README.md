@@ -978,26 +978,14 @@ is bundled alongside syntax highlighting.
 
 ## FreeBSD updates
 
-Run these Zsh functions on a pkgbase host with Bastille 1.5.0 or newer
-and pkgbase thin jails. Use them for routine patches within a release.
+Run `bsdup` on a pkgbase host with Bastille 1.5.0+ and thin jails.
+It patches the host and shared releases, then automatically upgrades
+packages and removes unused dependencies on the host and in running jails.
+It replaces `portup` and stops on the first failure.
 
-- `bsdup` updates the host base from `FreeBSD-base`, then runs
-  `bastille update` for each shared release. It assumes Bastille's default
-  directory, `/usr/local/bastille/releases`, and reads each release's
-  `OSVERSION` from its `uname` binary. When pkg re-registers
-  `FreeBSD-caroot`, the certificate rebuild uses the shared release's
-  trusted and distrusted certificates plus each jail's local certificates.
-  This works around the thin jail's `/usr/share` symlink, which only
-  resolves inside the jail.
-- `portup` runs `pkg upgrade -y` on the host and then in each running jail,
-  automatically confirming upgrades. It uses each system's enabled
-  repositories except `FreeBSD-base`. It stops if none remain or
-  if the Rex multiplexer is installed without its `rex` repository enabled.
-  FreeBSD ports has a different package with the same name. After each
-  successful upgrade, `portup` runs `pkg autoremove -y` on that system.
-
-Both commands take no arguments and stop on the first failure. Handle
-snapshots and reboots separately.
+Keep `FreeBSD-base` on the current release channel. If you use the Rex
+multiplexer, enable its `rex` repository. Handle snapshots, reboots and
+release changes separately.
 
 ## Time Machine logs (macOS)
 
