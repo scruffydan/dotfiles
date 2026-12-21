@@ -978,10 +978,10 @@ is bundled alongside syntax highlighting.
 
 ## FreeBSD updates
 
-Run `bsdup` on a pkgbase host with Bastille 1.5.0+ and thin jails.
-It patches the host and shared releases, then automatically upgrades
-packages and removes unused dependencies on the host and in running jails.
-It replaces `portup` and stops on the first failure.
+Run `bsdup` on a pkgbase host with Bastille 1.5.0+ once all running jails
+are thick. It updates the host first, then each running jail. For each,
+it patches FreeBSD, upgrades packages and removes unused dependencies.
+It skips stopped jails and shared releases and stops on the first failure.
 
 Keep `FreeBSD-base` on the current release channel. If you use the Rex
 multiplexer, enable its `rex` repository. Handle snapshots, reboots and
