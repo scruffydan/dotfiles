@@ -39,51 +39,20 @@ brewdeps() {
 # FreeBSD pkgbase hosts with thick Bastille jails.
 bsdup() {
   [[ $(sysctl -n security.jail.jailed) == 0 ]] || return 1
-  (( $# == 0 )) || { print -u2 'Usage: bsdup (updates FreeBSD and packages on the host and jails)'; return 1; }
+  (( $# == 0 )) || { print -u2 'Usage: bsdup'; return 1; }
   local jails jail
 
-  echo "\e[1;32m[Updating Base System]:\e[0m"
-  sudo pkg upgrade -r FreeBSD-base || return 1
-  echo "\n\e[1;32m[Updating Packages on Base System]:\e[0m"
-  _bsdup_packages || return 1
+  echo "\e[1;32m[Updating Host]:\e[0m"
+  sudo pkg upgrade || return 1
+  sudo pkg autoremove -y || return 1
 
   jails=$(jls name) || return 1
   for jail in ${(f)jails}; do
     printf '\n\e[1;32m[Updating Jail %s]:\e[0m\n' "$jail"
     sudo bastille update "$jail" || return 1
-    _bsdup_packages jexec "$jail" || return 1
+    sudo jexec "$jail" pkg upgrade -y || return 1
+    sudo jexec "$jail" pkg autoremove -y || return 1
   done
-}
-
-# Run pkg on the host or through jexec, using that system's own repositories.
-_bsdup_packages() {
-  local repos repo origins origin has_rex=no
-  local -a pkg_cmd=(sudo "$@" pkg) repo_args=()
-
-  repos=$("${pkg_cmd[@]}" repositories -e -l) || return 1
-  for repo in ${(f)repos}; do
-    [[ $repo == FreeBSD-base ]] && continue
-    [[ $repo == rex ]] && has_rex=yes
-    repo_args+=(-r "$repo")
-  done
-
-  if (( ! ${#repo_args} )); then
-    print -u2 'bsdup: No enabled repositories other than FreeBSD-base.'
-    return 1
-  fi
-
-  # FreeBSD-ports also has a package named rex, an unrelated remote execution tool.
-  if [[ $has_rex == no ]]; then
-    origins=$("${pkg_cmd[@]}" query -a '%o') || return 1
-    for origin in ${(f)origins}; do
-      [[ $origin == superlogical/rex ]] || continue
-      print -u2 'bsdup: Enable the rex repository before upgrading the Rex multiplexer.'
-      return 1
-    done
-  fi
-
-  "${pkg_cmd[@]}" upgrade -y "${repo_args[@]}" || return 1
-  "${pkg_cmd[@]}" autoremove -y
 }
 
 bsdaudit() {

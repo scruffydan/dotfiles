@@ -978,14 +978,16 @@ is bundled alongside syntax highlighting.
 
 ## FreeBSD updates
 
-Run `bsdup` on a pkgbase host with Bastille 1.5.0+ once all running jails
-are thick. It updates the host first, then each running jail. For each,
-it patches FreeBSD, upgrades packages and removes unused dependencies.
-It skips stopped jails and shared releases and stops on the first failure.
+Run `bsdup` on a pkgbase host with Bastille 1.5.0+ and thick jails.
+Review the host's FreeBSD and package updates together at the `pkg upgrade`
+prompt. Keep `FreeBSD-base` enabled on the current release channel and
+the `rex` repository enabled if you use the Rex multiplexer.
 
-Keep `FreeBSD-base` on the current release channel. If you use the Rex
-multiplexer, enable its `rex` repository. Handle snapshots, reboots and
-release changes separately.
+For each running jail, `bastille update` patches FreeBSD using Bastille's
+own repository settings, so `FreeBSD-base` can stay disabled inside the jail.
+`pkg upgrade -y` then updates the jail's applications. `bsdup` removes unused
+dependencies automatically and stops on the first failure. Handle snapshots,
+reboots and release changes separately.
 
 ## Time Machine logs (macOS)
 
