@@ -8,22 +8,15 @@ local function ensure_main(sessions, created_id)
   -- Opening a later session should respect a name the user has since chosen.
   if created_id and first.session_id ~= created_id then return end
 
-  -- Prefer the host-specific session, then migrate a restored "main" in place.
-  local main = first
+  -- Keep an existing main when Rex restores sessions in a different order.
   for _, session in ipairs(sessions) do
     if session.label == main_label then
-      main = session
-      break
+      rex.call("session.move", { session_id = session.session_id, before_session_id = first.session_id })
+      return
     end
-    if session.label == "main" then main = session end
   end
 
-  if main.label ~= main_label then
-    rex.call("session.set_label", { session_id = main.session_id, label = main_label })
-  end
-  if main ~= first then
-    rex.call("session.move", { session_id = main.session_id, before_session_id = first.session_id })
-  end
+  rex.call("session.set_label", { session_id = first.session_id, label = main_label })
 end
 
 local sessions = rex.call("session.attach_all", { event_scope = "all" }).sessions

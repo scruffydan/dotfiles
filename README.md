@@ -150,8 +150,8 @@ rename the first session after it opens (`Ctrl-a .`). Opening later sessions
 preserves that choice and their names.
 
 A local `rex do --all` process watches for new sessions while the server runs.
-On startup it moves the host's main session first. If it finds the old `main`
-and no `main-<hostname>`, it renames `main` in place, keeping its shell and tabs.
+On startup it moves `main-<hostname>` to the front if it exists. Otherwise,
+it gives that name to the first session.
 To apply this to a running server, choose **Put this host's main session first**
 from the command palette (`Cmd-Shift-P`).
 
