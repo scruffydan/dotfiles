@@ -1,18 +1,29 @@
+local result = rex.exec({ "hostname", "-s" })
+local hostname = result and result.ok and result.stdout:match("%S+")
+local main_label = hostname and "main-" .. hostname or "main"
+
 local function ensure_main(sessions, created_id)
   local first = sessions[1]
-  if not first or first.label == "main" then return end
+  if not first or first.label == main_label then return end
   -- Opening a later session should respect a name the user has since chosen.
   if created_id and first.session_id ~= created_id then return end
 
-  -- Keep an existing main when Rex restores sessions in a different order.
+  -- Prefer the host-specific session, then migrate a restored "main" in place.
+  local main = first
   for _, session in ipairs(sessions) do
-    if session.label == "main" then
-      rex.call("session.move", { session_id = session.session_id, before_session_id = first.session_id })
-      return
+    if session.label == main_label then
+      main = session
+      break
     end
+    if session.label == "main" then main = session end
   end
 
-  rex.call("session.set_label", { session_id = first.session_id, label = "main" })
+  if main.label ~= main_label then
+    rex.call("session.set_label", { session_id = main.session_id, label = main_label })
+  end
+  if main ~= first then
+    rex.call("session.move", { session_id = main.session_id, before_session_id = first.session_id })
+  end
 end
 
 local sessions = rex.call("session.attach_all", { event_scope = "all" }).sessions

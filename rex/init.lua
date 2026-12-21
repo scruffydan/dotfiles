@@ -170,7 +170,7 @@ end
 local main_script = os.getenv("HOME") .. "/dotfiles/rex/ensure-main.lua"
 rex.action({
   name = "dotfiles_ensure_main",
-  title = "Ensure main is the first session",
+  title = "Put this host's main session first",
   run = function() dofile(main_script) end,
 })
 -- Finder may launch Rex without its bundled CLI on PATH.
