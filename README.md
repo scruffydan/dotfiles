@@ -985,8 +985,8 @@ Use `pub-ip -4` for IPv4 or `pub-ip -6` for IPv6. The command requires
 ## FreeBSD updates
 
 Run `bsdup` on a pkgbase host with Bastille 1.5.0+ and thick jails.
-Review the host's FreeBSD and package updates together at the `pkg upgrade`
-prompt. Keep `FreeBSD-base` enabled on the current release channel and
+`bsdup` runs `pkg upgrade -y` to automatically approve FreeBSD and application
+updates on the host. Keep `FreeBSD-base` enabled on the current release channel and
 the `rex` repository enabled if you use the Rex multiplexer.
 
 For each running jail, `bastille update` patches FreeBSD using Bastille's
