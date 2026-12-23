@@ -21,7 +21,7 @@ jailed=0
 if bsdup jail1 2>/dev/null; then fail 'Accepted a jail argument'; fi
 (( $#calls == 0 )) || fail 'Started an upgrade despite invalid invocation'
 
-host=('pkg upgrade' 'pkg autoremove -y')
+host=('pkg upgrade -y' 'pkg autoremove -y')
 bsdup
 [[ ${(F)calls} == "${(F)host}" ]] || fail 'Expected only host updates with no running jails'
 

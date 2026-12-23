@@ -57,7 +57,7 @@ bsdup() {
   local jails jail
 
   echo "\e[1;32m[Updating Host]:\e[0m"
-  sudo pkg upgrade || return 1
+  sudo pkg upgrade -y || return 1
   sudo pkg autoremove -y || return 1
 
   jails=$(jls name) || return 1
