@@ -976,6 +976,12 @@ the Git section blank and fills it in when the current check finishes.
 The full [zsh-async v1.8.6 source snapshot](https://github.com/mafredri/zsh-async/tree/v1.8.6)
 is bundled alongside syntax highlighting.
 
+## Public IP
+
+Run `pub-ip` to print the address Cloudflare sees for your connection.
+Use `pub-ip -4` for IPv4 or `pub-ip -6` for IPv6. The command requires
+`curl` and the proxied hostname `ip.lcars.network` with HTTPS active.
+
 ## FreeBSD updates
 
 Run `bsdup` on a pkgbase host with Bastille 1.5.0+ and thick jails.
