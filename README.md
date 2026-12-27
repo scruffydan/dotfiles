@@ -75,6 +75,20 @@ For Rex, run **Import Theme File** in its command palette and select
 from the Git sync; re-import to apply theme changes. Automatic app-level
 synchronization is not verified.
 
+## Karabiner-Elements
+
+On macOS, quit Karabiner-Elements and run the installer from `~/dotfiles`.
+
+```sh
+./karabiner-install.sh
+```
+
+The installer backs up an existing directory under `~/.config/karabiner.backup.*`
+and links `~/.config/karabiner` to `~/dotfiles/karabiner`. It is safe to rerun.
+Karabiner [watches the whole directory](https://karabiner-elements.pqrs.org/docs/manual/misc/configuration-file-path/).
+Reopen it once after linking. Changes made in Settings will appear in
+[`karabiner/karabiner.json`](karabiner/karabiner.json). Git ignores automatic backups.
+
 ## Rex Setup
 
 Rex can replace Ghostty and tmux for local work on macOS. Install the
