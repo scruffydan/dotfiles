@@ -23,11 +23,38 @@ set -- "$target".backup.*/karabiner
 [ "$(cat "$1/karabiner.json")" = original ]
 [ -f "$1/assets/custom.json" ]
 
-# A failed link must leave the original configuration usable.
+# Even a dangling symlink must be left alone.
 unlink "$target"
+ln -s "$HOME/missing" "$target"
+if "$installer"; then exit 1; fi
+[ "$(readlink "$target")" = "$HOME/missing" ]
+unlink "$target"
+
+# A failed link must leave the original configuration usable.
 mv "$1" "$target"
+rmdir "$(dirname "$1")"
 mkdir "$HOME/bin"
-printf '#!/bin/sh\nexit 1\n' > "$HOME/bin/ln"
+cat > "$HOME/bin/ln" <<'EOF'
+#!/bin/sh
+set -eu
+touch "$HOME/link-attempted"
+if [ "$LINK_TEST" = fail ]; then exit 1; fi
+mkdir "$HOME/.config/karabiner"
+touch "$HOME/.config/karabiner/new"
+exec /bin/ln "$@"
+EOF
 chmod +x "$HOME/bin/ln"
-if PATH="$HOME/bin:$PATH" "$installer"; then exit 1; fi
+export PATH="$HOME/bin:$PATH"
+if LINK_TEST=fail "$installer"; then exit 1; fi
+[ -f "$HOME/link-attempted" ]
 [ "$(cat "$target/karabiner.json")" = original ]
+set -- "$target".backup.*
+[ ! -e "$1" ]
+
+# A process recreating the directory must not cause a nested symlink.
+if LINK_TEST=recreate "$installer"; then exit 1; fi
+[ -f "$target/new" ]
+[ ! -L "$target/karabiner" ]
+set -- "$target".backup.*/karabiner
+[ "$#" -eq 1 ]
+[ "$(cat "$1/karabiner.json")" = original ]

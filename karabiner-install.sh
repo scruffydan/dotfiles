@@ -26,12 +26,24 @@ backup=''
 if [ -d "$target" ]; then
   backup=$(mktemp -d "$target.backup.XXXXXX")
   mv "$target" "$backup/karabiner"
-  printf 'Previous configuration saved in %s/karabiner\n' "$backup"
 fi
-if ! ln -s "$shared" "$target"; then
-  if [ -n "$backup" ] && [ ! -e "$target" ] && [ ! -L "$target" ]; then
-    mv "$backup/karabiner" "$target"
+
+# Link into the parent so a recreated karabiner directory causes a collision.
+if ln -s "$shared" "$HOME/.config/" && [ "$target" -ef "$shared" ]; then
+  if [ -n "$backup" ]; then
+    printf 'Previous configuration saved in %s/karabiner\n' "$backup"
   fi
-  exit 1
+  printf 'Restart the Karabiner console user server (see README) or log out and back in.\n'
+  exit 0
 fi
-printf 'Restart Karabiner-Elements to monitor the new configuration directory.\n'
+
+printf 'Could not link %s to %s.\n' "$target" "$shared" >&2
+if [ -n "$backup" ]; then
+  if [ ! -e "$target" ] && [ ! -L "$target" ] && mv "$backup/karabiner" "$target"; then
+    printf 'Restored the original configuration.\n' >&2
+    rmdir "$backup"
+  else
+    printf 'Previous configuration remains in %s/karabiner\n' "$backup" >&2
+  fi
+fi
+exit 1
