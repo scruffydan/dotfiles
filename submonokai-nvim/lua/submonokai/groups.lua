@@ -2,7 +2,8 @@ local M = {}
 
 local c = require("submonokai.palette")
 
-M.setup = function()
+M.setup = function(opts)
+  opts = opts or {}
   return {
     -- Editor UI
     Normal = { fg = c.fg, bg = c.bg },
@@ -15,8 +16,7 @@ M.setup = function()
     ColorColumn = { link = "CursorLine" },
     LineNr = { fg = c.linenr, bg = c.black },
     SignColumn = { bg = c.black },
-    VertSplit = { fg = c.orange },
-    WinSeparator = { link = "VertSplit" },
+    WinSeparator = { fg = c.orange },
     Folded = { fg = c.comment, bg = c.fold },
     FoldColumn = { fg = c.comment },
     NonText = { fg = c.nontext },
@@ -52,6 +52,7 @@ M.setup = function()
     -- Messages
     ErrorMsg = { fg = c.red },
     WarningMsg = { fg = c.orange },
+    OkMsg = { link = "DiagnosticOk" },
     MoreMsg = { fg = c.yellow },
     ModeMsg = { fg = c.yellow, bold = true },
     Question = { fg = c.yellow },
@@ -70,6 +71,9 @@ M.setup = function()
     DiffChange = { fg = c.orange, bg = c.bg },
     DiffDelete = { fg = c.red, bg = c.bg },
     DiffText = { fg = c.yellow, bg = c.selection },
+    Added = { fg = c.yellow },
+    Changed = { fg = c.orange },
+    Removed = { fg = c.red },
     diffAdded = { fg = c.yellow },
     diffRemoved = { link = "DiffDelete" },
     diffChanged = { link = "DiffChange" },
@@ -93,7 +97,7 @@ M.setup = function()
     WinBarNC = { fg = c.comment, bg = c.bg },
 
     -- Syntax (simplified - 5 main colors)
-    Comment = { fg = c.comment, italic = true },
+    Comment = { fg = c.comment, italic = opts.italic_comments ~= false },
     Constant = { fg = c.cyan },
     String = { fg = c.yellow },
     Character = { link = "String" },
@@ -108,7 +112,7 @@ M.setup = function()
     Label = { fg = c.blue },
     Operator = { fg = c.magenta },
     Keyword = { fg = c.cyan },
-    Exception = { link = "Statement" },
+    Exception = { fg = c.magenta },
     PreProc = { fg = c.cyan },
     Include = { link = "PreProc" },
     Define = { link = "PreProc" },
@@ -119,7 +123,7 @@ M.setup = function()
     Structure = { fg = c.white },
     Typedef = { link = "Keyword" },
     Special = { fg = c.magenta },
-    SpecialChar = { link = "Special" },
+    SpecialChar = { fg = c.orange },
     Tag = { link = "Special" },
     Delimiter = { fg = c.fg },
     SpecialComment = { link = "Comment" },
@@ -130,85 +134,53 @@ M.setup = function()
     Todo = { fg = c.orange, bold = true },
 
     -- TreeSitter highlights (simplified)
-    ["@comment"] = { fg = c.comment, italic = true },
-    ["@punctuation.delimiter"] = { fg = c.fg },
+    ["@comment"] = { link = "Comment" },
+    ["@punctuation.delimiter"] = { link = "Delimiter" },
     ["@punctuation.bracket"] = { link = "@punctuation.delimiter" },
     ["@punctuation.special"] = { link = "@punctuation.delimiter" },
 
-    ["@constant"] = { fg = c.cyan },
+    ["@constant"] = { link = "Constant" },
     ["@constant.builtin"] = { link = "@constant" },
-    ["@constant.macro"] = { link = "@constant" },
-    ["@string"] = { fg = c.yellow },
+    ["@string"] = { link = "String" },
     ["@string.regexp"] = { fg = c.orange },
-    ["@string.escape"] = { link = "@string.regexp" },
+    ["@string.escape"] = { link = "SpecialChar" },
     ["@string.special"] = { link = "@string.regexp" },
     ["@string.documentation"] = { fg = c.comment },
-    ["@character"] = { link = "@string" },
-    ["@number"] = { fg = c.blue },
-    ["@number.float"] = { link = "@number" },
-    ["@boolean"] = { link = "@constant" },
+    ["@character"] = { link = "Character" },
+    ["@number"] = { link = "Number" },
+    ["@number.float"] = { link = "Float" },
+    ["@boolean"] = { link = "Boolean" },
 
-    ["@function"] = { fg = c.yellow },
+    ["@function"] = { link = "Function" },
     ["@function.builtin"] = { fg = c.cyan },
-    ["@function.macro"] = { link = "@function" },
-    ["@function.call"] = { link = "@function" },
-    ["@function.method"] = { link = "@function" },
-    ["@function.method.call"] = { link = "@function.method" },
     ["@constructor"] = { fg = c.cyan },
 
-    ["@keyword"] = { fg = c.cyan },
-    ["@keyword.function"] = { link = "@keyword" },
+    ["@keyword"] = { link = "Keyword" },
     ["@keyword.operator"] = { fg = c.red },
-    ["@keyword.return"] = { link = "@keyword.operator" },
-    ["@keyword.conditional"] = { link = "@keyword.operator" },
-    ["@keyword.repeat"] = { link = "@keyword.operator" },
-    ["@keyword.exception"] = { fg = c.magenta },
-    ["@label"] = { fg = c.blue },
-    ["@operator"] = { fg = c.magenta },
+    ["@keyword.return"] = { link = "Statement" },
+    ["@keyword.conditional"] = { link = "Conditional" },
+    ["@keyword.repeat"] = { link = "Repeat" },
+    ["@keyword.exception"] = { link = "Exception" },
+    ["@label"] = { link = "Label" },
+    ["@operator"] = { link = "Operator" },
 
-    ["@type"] = { fg = c.orange },
+    ["@type"] = { link = "Type" },
     ["@type.builtin"] = { link = "@type" },
-    ["@type.definition"] = { link = "@type" },
-    ["@type.qualifier"] = { link = "@type" },
-    ["@storageclass"] = { link = "@keyword" },
-    ["@structure"] = { link = "@keyword" },
     ["@module"] = { fg = c.yellow },
-    ["@annotation"] = { link = "@keyword" },
     ["@attribute"] = { fg = c.yellow },
 
-    ["@variable"] = { fg = c.fg },
+    ["@variable"] = { link = "Identifier" },
     ["@variable.builtin"] = { fg = c.red },
     ["@variable.parameter"] = { fg = c.orange },
-    ["@variable.member"] = { link = "@variable" },
     ["@property"] = { link = "@variable" },
 
-    -- Legacy Tree-sitter capture names
-    ["@string.regex"] = { link = "@string.regexp" },
-    ["@float"] = { link = "@number.float" },
-    ["@method"] = { link = "@function.method" },
-    ["@method.call"] = { link = "@function.method.call" },
-    ["@conditional"] = { link = "@keyword.conditional" },
-    ["@repeat"] = { link = "@keyword.repeat" },
-    ["@include"] = { link = "@keyword.import" },
-    ["@exception"] = { link = "@keyword.exception" },
-    ["@namespace"] = { link = "@module" },
-    ["@parameter"] = { link = "@variable.parameter" },
-    ["@field"] = { link = "@variable.member" },
-
-    -- Markup (newer TreeSitter naming convention)
+    -- Markup
     ["@markup.strong"] = { bold = true },
     ["@markup.italic"] = { italic = true },
     ["@markup.strikethrough"] = { strikethrough = true },
     ["@markup.underline"] = { underline = true },
     ["@markup.heading"] = { fg = c.orange, bold = true },
-    ["@markup.heading.1"] = { link = "@markup.heading" },
-    ["@markup.heading.2"] = { link = "@markup.heading" },
-    ["@markup.heading.3"] = { link = "@markup.heading" },
-    ["@markup.heading.4"] = { link = "@markup.heading" },
-    ["@markup.heading.5"] = { link = "@markup.heading" },
-    ["@markup.heading.6"] = { link = "@markup.heading" },
     ["@markup.link"] = { fg = c.cyan, underline = true },
-    ["@markup.link.url"] = { link = "@markup.link" },
     ["@markup.link.label"] = { fg = c.cyan },
     ["@markup.heading.1.markdown_inline"] = { fg = c.cyan, bold = true },
     ["@markup.heading.2.markdown_inline"] = { link = "@markup.heading.1.markdown_inline" },
@@ -221,26 +193,10 @@ M.setup = function()
     ["@markup.list.unchecked"] = { fg = c.comment },
     ["@markup.quote"] = { fg = c.comment, italic = true },
     ["@markup.raw"] = { fg = c.yellow },
-    ["@markup.raw.block"] = { link = "@markup.raw" },
 
-    -- Older @text.* naming (link to @markup.*)
-    ["@text"] = { fg = c.fg },
-    ["@text.strong"] = { link = "@markup.strong" },
-    ["@text.emphasis"] = { link = "@markup.italic" },
-    ["@text.underline"] = { link = "@markup.underline" },
-    ["@text.strike"] = { link = "@markup.strikethrough" },
-    ["@text.title"] = { link = "@markup.heading" },
-    ["@text.literal"] = { link = "@markup.raw" },
-    ["@text.uri"] = { link = "@markup.link.url" },
-    ["@text.reference"] = { link = "@markup.link" },
-    ["@text.todo"] = { fg = c.orange, bold = true },
-    ["@text.note"] = { fg = c.cyan, bold = true },
-    ["@text.warning"] = { fg = c.orange, bold = true },
-    ["@text.danger"] = { fg = c.red, bold = true },
-
-    ["@tag"] = { fg = c.magenta },
+    ["@tag"] = { link = "Tag" },
     ["@tag.attribute"] = { fg = c.yellow },
-    ["@tag.delimiter"] = { fg = c.fg },
+    ["@tag.delimiter"] = { link = "Delimiter" },
 
     -- Language-specific TreeSitter highlights
     -- Python
@@ -250,72 +206,55 @@ M.setup = function()
     -- Lua
     ["@keyword.luadoc"] = { fg = c.magenta, italic = true },
 
-    -- C/C++
-    ["@preproc"] = { fg = c.comment },
-    ["@preproc.c"] = { fg = c.magenta },
-    ["@preproc.cpp"] = { link = "@preproc.c" },
-
     -- JSON/JSONC
     ["@label.json"] = { fg = c.red },
     ["@label.jsonc"] = { link = "@label.json" },
-
-    -- YAML
-    ["@field.yaml"] = { fg = c.magenta },
 
     -- Go/C labels
     ["@label.c"] = { fg = c.cyan, italic = true },
     ["@label.go"] = { link = "@label.c" },
 
     -- TypeScript/JavaScript
-    ["@keyword.export"] = { fg = c.red },
-    ["@keyword.import"] = { link = "@keyword.export" },
-    ["@keyword.coroutine"] = { link = "@keyword.export" },
+    ["@keyword.import"] = { link = "Include" },
+    ["@keyword.coroutine"] = { fg = c.red },
 
     -- HTML/JSX
     ["@tag.builtin"] = { link = "@tag" },
 
     -- Additional TreeSitter groups
-    ["@character.special"] = { fg = c.magenta },
-    ["@parameter.reference"] = { fg = c.fg },
-    ["@text.environment"] = { fg = c.magenta },
-    ["@text.environment.name"] = { fg = c.cyan },
-    ["@text.math"] = { fg = c.fg },
-    ["@symbol"] = { fg = c.blue },
-    ["@define"] = { fg = c.red },
-    ["@todo"] = { fg = c.orange, bold = true },
-    ["@none"] = {},
+    ["@character.special"] = { link = "Special" },
 
     -- LSP Semantic tokens
     -- Types
-    ["@lsp.type.class"] = { fg = c.orange },
-    ["@lsp.type.decorator"] = { fg = c.yellow },
+    ["@lsp.type.class"] = { link = "Type" },
+    ["@lsp.type.decorator"] = { link = "@attribute" },
     ["@lsp.type.enum"] = { link = "@lsp.type.class" },
-    ["@lsp.type.enumMember"] = { fg = c.cyan },
+    ["@lsp.type.enumMember"] = { link = "Constant" },
     ["@lsp.type.interface"] = { link = "@lsp.type.class" },
-    ["@lsp.type.namespace"] = { fg = c.yellow },
-    ["@lsp.type.parameter"] = { fg = c.orange },
-    ["@lsp.type.property"] = { fg = c.fg },
+    ["@lsp.type.namespace"] = { link = "@module" },
+    ["@lsp.type.parameter"] = { link = "@variable.parameter" },
+    ["@lsp.type.property"] = { link = "Identifier" },
     ["@lsp.type.struct"] = { link = "@lsp.type.class" },
     ["@lsp.type.type"] = { link = "@lsp.type.class" },
     ["@lsp.type.typeParameter"] = { link = "@lsp.type.parameter" },
-    ["@lsp.type.variable"] = { fg = c.fg },
+    ["@lsp.type.variable"] = { link = "Identifier" },
 
     -- Functions and Methods
-    ["@lsp.type.function"] = { fg = c.yellow },
+    ["@lsp.type.function"] = { link = "Function" },
     ["@lsp.type.method"] = { link = "@lsp.type.function" },
     ["@lsp.type.macro"] = { fg = c.cyan },
 
     -- Keywords and Language Constructs
-    ["@lsp.type.keyword"] = { fg = c.cyan },
-    ["@lsp.type.comment"] = { fg = c.comment, italic = true },
-    ["@lsp.type.operator"] = { fg = c.magenta },
+    ["@lsp.type.keyword"] = { link = "Keyword" },
+    ["@lsp.type.comment"] = { link = "Comment" },
+    ["@lsp.type.operator"] = { link = "Operator" },
     ["@lsp.type.modifier"] = { fg = c.cyan },
 
     -- Literals
-    ["@lsp.type.string"] = { fg = c.yellow },
-    ["@lsp.type.number"] = { fg = c.blue },
-    ["@lsp.type.boolean"] = { fg = c.cyan },
-    ["@lsp.type.regexp"] = { fg = c.orange },
+    ["@lsp.type.string"] = { link = "String" },
+    ["@lsp.type.number"] = { link = "Number" },
+    ["@lsp.type.boolean"] = { link = "Boolean" },
+    ["@lsp.type.regexp"] = { link = "@string.regexp" },
 
     -- Additional LSP Types
     ["@lsp.type.event"] = { fg = c.orange },
@@ -360,10 +299,12 @@ M.setup = function()
     DiagnosticWarn = { fg = c.diag_warn },
     DiagnosticInfo = { fg = c.diag_info },
     DiagnosticHint = { fg = c.diag_hint },
+    DiagnosticOk = { fg = c.yellow },
     DiagnosticUnderlineError = { undercurl = true, sp = c.diag_error },
     DiagnosticUnderlineWarn = { undercurl = true, sp = c.diag_warn },
     DiagnosticUnderlineInfo = { undercurl = true, sp = c.diag_info },
     DiagnosticUnderlineHint = { undercurl = true, sp = c.diag_hint },
+    DiagnosticUnderlineOk = { undercurl = true, sp = c.yellow },
     DiagnosticSignError = { link = "DiagnosticError" },
     DiagnosticSignWarn = { link = "DiagnosticWarn" },
     DiagnosticSignInfo = { link = "DiagnosticInfo" },
@@ -438,8 +379,7 @@ M.setup = function()
     WhichKey = { fg = c.cyan },
     WhichKeyGroup = { link = "WhichKey" },
     WhichKeyDesc = { fg = c.fg },
-    WhichKeySeperator = { fg = c.comment },
-    WhichKeyFloat = { bg = c.bg },
+    WhichKeySeparator = { fg = c.comment },
 
     -- Lazy.nvim
     LazyH1 = { fg = c.black, bg = c.cyan, bold = true },
