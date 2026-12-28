@@ -1,8 +1,5 @@
 local M = {}
 
-local hl = vim.hl or vim.highlight
-local highlight_yank = hl.hl_op or hl.on_yank
-
 local TRANSPARENTS = {
   "Normal",
   "SignColumn",
@@ -11,29 +8,16 @@ local TRANSPARENTS = {
 }
 
 local function apply_term_colors(colors)
-  vim.g.terminal_color_0 = colors.term_black
-  vim.g.terminal_color_1 = colors.term_red
-  vim.g.terminal_color_2 = colors.term_green
-  vim.g.terminal_color_3 = colors.term_yellow
-  vim.g.terminal_color_4 = colors.term_blue
-  vim.g.terminal_color_5 = colors.term_magenta
-  vim.g.terminal_color_6 = colors.term_cyan
-  vim.g.terminal_color_7 = colors.term_white
-  vim.g.terminal_color_8 = colors.term_bright_black
-  vim.g.terminal_color_9 = colors.term_bright_red
-  vim.g.terminal_color_10 = colors.term_bright_green
-  vim.g.terminal_color_11 = colors.term_bright_yellow
-  vim.g.terminal_color_12 = colors.term_bright_blue
-  vim.g.terminal_color_13 = colors.term_bright_magenta
-  vim.g.terminal_color_14 = colors.term_bright_cyan
-  vim.g.terminal_color_15 = colors.term_bright_white
+  for i, color in ipairs(colors.terminal) do
+    vim.g["terminal_color_" .. (i - 1)] = color
+  end
   vim.g.terminal_color_background = colors.bg
   vim.g.terminal_color_foreground = colors.fg
 end
 
 local function apply(opts, colors)
   apply_term_colors(colors)
-  local groups = require("submonokai.groups").setup()
+  local groups = require("submonokai.groups").setup(opts)
 
   if opts.transparent then
     for _, group in ipairs(TRANSPARENTS) do
@@ -41,20 +25,28 @@ local function apply(opts, colors)
     end
   end
 
-  if not opts.italic_comments then
-    if groups["Comment"] then
-      groups["Comment"].italic = nil
-    end
-    if groups["@comment"] then
-      groups["@comment"].italic = nil
-    end
-    if groups["SpecialComment"] then
-      groups["SpecialComment"].italic = nil
-    end
-  end
-
   for group, setting in pairs(groups) do
     vim.api.nvim_set_hl(0, group, setting)
+  end
+end
+
+-- Update just the background. Leave user links and intervening changes intact.
+local function background_dimmer(group, color)
+  local dimmed = vim.api.nvim_get_color_by_name(color)
+  local original
+  return function(dim)
+    local current = vim.api.nvim_get_hl(0, { name = group })
+    if current.link then
+      original = nil
+    elseif dim and not original then
+      original = current.bg or "NONE"
+      vim.api.nvim_set_hl(0, group, { bg = color, update = true })
+    elseif not dim and original then
+      if current.bg == dimmed then
+        vim.api.nvim_set_hl(0, group, { bg = original, update = true })
+      end
+      original = nil
+    end
   end
 end
 
@@ -81,7 +73,7 @@ local function setup_autocmds(opts, colors)
   on("TextYankPost", {
     desc = "Highlight yanked text",
     callback = function()
-      highlight_yank({
+      vim.hl.hl_op({
         higroup = 'YankHighlight',
         timeout = 200,
       })
@@ -90,20 +82,22 @@ local function setup_autocmds(opts, colors)
 
   -- Dim opaque backgrounds with `set -g focus-events on` in tmux.conf.
   if not opts.transparent then
+    local dim_normal = background_dimmer("Normal", colors.black)
     on({ "FocusLost", "FocusGained" }, {
       desc = "Dim the background while unfocused",
       callback = function(event)
-        local bg = event.event == "FocusLost" and colors.black or colors.bg
-        vim.api.nvim_set_hl(0, "Normal", { fg = colors.fg, bg = bg })
+        dim_normal(event.event == "FocusLost")
       end,
     })
   end
 
-  on({ "InsertEnter", "InsertLeave" }, {
+  -- Ctrl-C skips InsertLeave, but still triggers ModeChanged.
+  local dim_cursorline = background_dimmer("CursorLine", colors.black)
+  on("ModeChanged", {
+    pattern = { "*:[iR]*", "[iR]*:*" },
     desc = "Dim the cursor line in insert mode",
-    callback = function(event)
-      local bg = event.event == "InsertEnter" and colors.black or colors.cursorline
-      vim.api.nvim_set_hl(0, "CursorLine", { bg = bg })
+    callback = function()
+      dim_cursorline(vim.v.event.new_mode:match("^[iR]") ~= nil)
     end,
   })
 end
@@ -118,8 +112,8 @@ M.setup = function(opts)
 end
 
 M.load = function()
-  if vim.fn.has("nvim-0.8") ~= 1 then
-    vim.notify("submonokai: requires neovim 0.8 or higher")
+  if vim.fn.has("nvim-0.13") ~= 1 then
+    vim.notify("submonokai: requires Neovim 0.13 or higher", vim.log.levels.ERROR)
     return
   end
 
@@ -127,7 +121,7 @@ M.load = function()
     vim.cmd("hi clear")
   end
 
-  if vim.fn.exists("syntax_on") then
+  if vim.fn.exists("syntax_on") == 1 then
     vim.cmd("syntax reset")
   end
 

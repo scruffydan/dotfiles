@@ -1,11 +1,11 @@
 -- SubMonokai color palette
 -- Based on Sublime Text's Monokai theme
 
-return {
+local c = {
   -- Base colors
   bg = "#272822",
   fg = "#F8F8F2",
-  cursor = "#383830",
+  cursorline = "#383830",
   selection = "#49483E",
   comment = "#75715E",
   sidebar = "#171714",
@@ -18,28 +18,8 @@ return {
   green = "#B3E435",
   cyan = "#00DFF3",
   blue = "#0097F3",
-  white = "#F8F8F2",
   grey = "#808080",
   black = "#1D1E19",
-
-  -- Extended palette for UI
-  gutter_fg = "#75715E",
-  nontext = "#49483E",
-  cursorline = "#383830",
-  linenr = "#75715E",
-  visual = "#49483E",
-  search = "#E6DC6D",
-  statusline = "#171714",
-  menu_bg = "#272822",
-  menu_sel = "#49483E",
-  fold = "#383830",
-  split = "#1D1E19",
-
-  -- Diagnostics
-  diag_error = "#ED3A2C",
-  diag_warn = "#FF9800",
-  diag_info = "#00DFF3",
-  diag_hint = "#0097F3",
 
   -- Lualine colors
   lualine_bg_dark = "#191916",     -- section c background
@@ -49,22 +29,35 @@ return {
   lualine_fg_dim = "#9d9f98",      -- normal/inactive section a foreground
   lualine_yellow = "#fdf277",      -- insert mode accent
   lualine_blue = "#00a6ff",        -- replace mode accent
-
-  -- Terminal colors (ANSI 0-15)
-  term_black = "#1D1E19",        -- palette 0
-  term_red = "#ED3A2C",          -- palette 1
-  term_green = "#E6DC6D",        -- palette 2
-  term_yellow = "#FF9800",       -- palette 3
-  term_blue = "#0097F3",         -- palette 4
-  term_magenta = "#FB2B71",      -- palette 5
-  term_cyan = "#00DFF3",         -- palette 6
-  term_white = "#F6EDEE",        -- palette 7
-  term_bright_black = "#E0D75A", -- palette 8
-  term_bright_red = "#ED3A2C",   -- palette 9
-  term_bright_green = "#E6DC6D", -- palette 10
-  term_bright_yellow = "#FF9800",-- palette 11
-  term_bright_blue = "#0097F3",  -- palette 12
-  term_bright_magenta = "#FB2B71",-- palette 13
-  term_bright_cyan = "#00DFF3",  -- palette 14
-  term_bright_white = "#F6EDEE", -- palette 15 (using same as 7)
 }
+
+c.white = c.fg
+
+-- Extended palette for UI
+c.nontext = c.selection
+c.linenr = c.comment
+c.statusline = c.sidebar
+c.menu_sel = c.selection
+c.fold = c.cursorline
+
+-- Diagnostics
+c.diag_error = c.red
+c.diag_warn = c.orange
+c.diag_info = c.cyan
+c.diag_hint = c.blue
+
+-- Terminal colors in ANSI order (0-15). Green is yellow and yellow is orange
+-- to match the theme's accents.
+local term_white = "#F6EDEE"
+c.terminal = {
+  c.black, c.red, c.yellow, c.orange, c.blue, c.magenta, c.cyan, term_white,
+  "#E0D75A", c.red, c.yellow, c.orange, c.blue, c.magenta, c.cyan, term_white,
+}
+
+-- Named terminal keys (term_red, term_bright_red, ...) for existing users.
+for i, name in ipairs({ "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }) do
+  c["term_" .. name] = c.terminal[i]
+  c["term_bright_" .. name] = c.terminal[i + 8]
+end
+
+return c
