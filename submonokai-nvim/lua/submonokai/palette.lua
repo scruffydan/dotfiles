@@ -21,43 +21,31 @@ local c = {
   grey = "#808080",
   black = "#1D1E19",
 
+  -- Diff backgrounds: green, orange, and red mixed into bg, so code keeps its own colors
+  diff_add = "#353b24",
+  diff_change = "#38311f",
+  diff_text = "#523e1b",
+  diff_delete = "#3f2a23",
+
   -- Lualine colors
   lualine_bg_dark = "#191916",     -- section c background
   lualine_bg_mid = "#2a2c25",      -- section b background
   lualine_bg_muted = "#504f44",    -- normal/inactive section a background
-  lualine_fg_muted = "#7d7c71",    -- normal/inactive section b foreground
+  lualine_fg_muted = "#7d7c71",    -- section c and inactive section b foreground
   lualine_fg_dim = "#9d9f98",      -- normal/inactive section a foreground
   lualine_yellow = "#fdf277",      -- insert mode accent
   lualine_blue = "#00a6ff",        -- replace mode accent
 }
 
-c.white = c.fg
-
--- Extended palette for UI
-c.nontext = c.selection
-c.linenr = c.comment
-c.statusline = c.sidebar
-c.menu_sel = c.selection
-c.fold = c.cursorline
-
--- Diagnostics
-c.diag_error = c.red
-c.diag_warn = c.orange
-c.diag_info = c.cyan
-c.diag_hint = c.blue
-
--- Terminal colors in ANSI order (0-15). Green is yellow and yellow is orange
--- to match the theme's accents.
-local term_white = "#F6EDEE"
-c.terminal = {
-  c.black, c.red, c.yellow, c.orange, c.blue, c.magenta, c.cyan, term_white,
-  "#E0D75A", c.red, c.yellow, c.orange, c.blue, c.magenta, c.cyan, term_white,
-}
-
--- Named terminal keys (term_red, term_bright_red, ...) for existing users.
-for i, name in ipairs({ "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }) do
-  c["term_" .. name] = c.terminal[i]
-  c["term_bright_" .. name] = c.terminal[i + 8]
+-- Terminal colors. Green is yellow and yellow is orange to match the theme's accents.
+-- Users can change these keys (term_red, term_bright_red, ...) before loading the theme.
+for name, color in pairs({
+  black = c.black, red = c.red, green = c.yellow, yellow = c.orange,
+  blue = c.blue, magenta = c.magenta, cyan = c.cyan, white = "#F6EDEE",
+}) do
+  c["term_" .. name] = color
+  c["term_bright_" .. name] = color
 end
+c.term_bright_black = "#E0D75A"
 
 return c

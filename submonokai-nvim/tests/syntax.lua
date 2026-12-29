@@ -5,6 +5,14 @@ local function highlight(name)
   return vim.api.nvim_get_hl(0, { name = name, link = false })
 end
 
+-- Palette changes made before loading should reach the terminal colors.
+local palette = require("submonokai.palette")
+local term_red, term_bright_white = palette.term_red, palette.term_bright_white
+palette.term_red, palette.term_bright_white = "#123456", "#654321"
+vim.cmd.colorscheme("submonokai")
+assert(vim.g.terminal_color_1 == "#123456" and vim.g.terminal_color_15 == "#654321", "ignored term_* changes")
+palette.term_red, palette.term_bright_white = term_red, term_bright_white
+
 for _, italic in ipairs({ false, true }) do
   require("submonokai").setup({ italic_comments = italic })
   vim.cmd.colorscheme("submonokai")

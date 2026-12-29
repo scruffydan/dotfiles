@@ -19,11 +19,11 @@ local function muted(b_fg)
 end
 
 return {
-  normal = muted(colors.white),
+  normal = muted(colors.fg),
   insert = accented(colors.lualine_yellow),
   visual = accented(colors.red),
   replace = accented(colors.lualine_blue),
-  command = accented(colors.white),
-  terminal = accented(colors.white),
+  command = accented(colors.fg),
+  terminal = accented(colors.fg),
   inactive = muted(colors.lualine_fg_muted),
 }
