@@ -34,13 +34,18 @@ zstyle ':vcs_info:git*+set-message:*' hooks git-changes git-aheadbehind
 
 # Read the two porcelain status columns without taking Git's optional index lock.
 +vi-git-changes() {
-  local changes entry
-  changes=$(git --no-optional-locks status --porcelain=v1 -uno --ignore-submodules=dirty 2>/dev/null) || return
+  local changes entry untracked=''
+  changes=$(git --no-optional-locks status --porcelain=v1 -unormal --ignore-submodules=dirty 2>/dev/null) || return
   for entry in "${(@f)changes}"; do
     [[ -n $entry ]] || continue
+    if [[ ${entry[1,2]} == '??' ]]; then
+      untracked='%F{red}?%f'
+      continue
+    fi
     [[ ${entry[1]} != " " ]] && hook_com[staged]='%F{yellow}+%f'
     [[ ${entry[2]} != " " ]] && hook_com[unstaged]='%F{red}*%f'
   done
+  hook_com[misc]+="$untracked"
   return 0
 }
 
