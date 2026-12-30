@@ -39,7 +39,7 @@ zstyle ':vcs_info:git*+set-message:*' hooks git-changes git-aheadbehind
   for entry in "${(@f)changes}"; do
     [[ -n $entry ]] || continue
     if [[ ${entry[1,2]} == '??' ]]; then
-      untracked='%F{magenta}?%f'
+      untracked='%F{red}?%f'
       continue
     fi
     [[ ${entry[1]} != " " ]] && hook_com[staged]='%F{yellow}+%f'
