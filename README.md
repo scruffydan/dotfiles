@@ -1001,6 +1001,10 @@ the Git section blank and fills it in when the current check finishes.
 The full [zsh-async v1.8.6 source snapshot](https://github.com/mafredri/zsh-async/tree/v1.8.6)
 is bundled alongside syntax highlighting.
 
+After the Git revision, `+` marks staged changes, `*` marks unstaged changes,
+and a single `?` marks untracked files or directories. The arrows `↑` and `↓`
+show how many commits the branch is ahead of or behind its upstream.
+
 ## Public IP
 
 Run `pub-ip` to print the address Cloudflare sees for your connection.
